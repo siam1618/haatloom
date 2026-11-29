@@ -192,7 +192,7 @@ nav {
 }
 
 .hero h1 {
-    font-size: clamp(50px, 11.8vw, 178px);
+    font-size: clamp(50px, 9vw, 140px);
     font-weight: 800;
     max-width: 11.5ch;
     line-height: 0.9;
@@ -206,12 +206,6 @@ nav {
     vertical-align: bottom;
     padding-bottom: 0.06em;
     margin-right: 0.14em;
-}
-
-.hero h1 span:nth-child(2) em,
-.hero h1 span:nth-child(4) em {
-    color: transparent;
-    -webkit-text-stroke: 1.5px rgba(244, 243, 239, 0.88);
 }
 
 .hero h1 span em {
