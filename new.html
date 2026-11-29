@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <!-- Basic Page Setup & SEO -->
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width,initial-scale=1" />
+        <title>Haaloom</title>
+        <meta name="description" content="Original thrift-sourced branded clothing at wholesale prices for shop owners across Bangladesh. Minimum 5 pieces." />
+
+        <!-- External CSS File -->
+        <link rel="stylesheet" href="new.css" />
+
+        <!-- Google Fonts Performance Optimization -->
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
+        <!-- Curated Google Fonts: 'Syne' (Avant-Garde Display), 'Plus Jakarta Sans' (Clean UI), 'Space Mono' (Editorial Archive Specs) -->
+        <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+    </head>
+    <body>
+        <nav>
+            <a class="logo" href="#">haa<i>loom</i></a>
+            <button class="cartbtn" id="openCart" aria-label="Open order basket">Basket<b id="cnt">0</b></button>
+        </nav>
+        <header class="hero">
+            <div class="tag" aria-hidden="true">
+                <div class="str"></div>
+                <div class="card"><small>from just</small><strong>৳350</strong><small>per piece</small></div>
+            </div>
+            <h1 aria-label="Original brands. Shop-owner prices.">
+                <span><em style="--i: 0">Original</em></span> <span><em style="--i: 1">brands.</em></span> <span><em style="--i: 2">Shop-owner</em></span> <span><em style="--i: 3">prices.</em></span>
+            </h1>
+            <p>Hand-picked, genuine branded shirts for your shop. Order 5 pieces or more and we deliver to your district.</p>
+            <a class="cta" href="#shop">Browse this week’s drop</a>
+        </header>
+        <div class="marq" aria-hidden="true"><div id="mq"></div></div>
+        <section id="how">
+            <h2>Stock your shop in three taps.</h2>
+            <div class="steps">
+                <div>
+                    <h3>Pick pieces</h3>
+                    <p>Every item is checked for brand authenticity. Photos show the real piece.</p>
+                </div>
+                <div>
+                    <h3>Reach 5 pieces</h3>
+                    <p>Mix any styles. Five pieces unlocks wholesale pricing.</p>
+                </div>
+                <div>
+                    <h3>We call you</h3>
+                    <p>Confirm by phone, pay on delivery or bKash, and we ship to your town.</p>
+                </div>
+            </div>
+        </section>
+        <section id="shop" style="padding-top: 20px">
+            <h2>This week’s drop</h2>
+            <p class="msg">Limited pieces. When it’s gone, it’s gone.</p>
+            <div class="filters" id="filters"></div>
+            <div class="grid" id="grid"></div>
+        </section>
+        <footer>
+            <div>
+                <div class="logo">haa<i>loom</i></div>
+                <p class="msg">Original branded clothing, wholesale prices.</p>
+            </div>
+            <div><p id="contact"></p></div>
+        </footer>
+        <div class="overlay" id="ov"></div>
+        <aside class="drawer" id="drawer" aria-label="Order basket">
+            <div style="display: flex; justify-content: space-between; align-items: center">
+                <h3 style="font-size: 30px">Your basket</h3>
+                <button class="chip" id="closeCart">Close</button>
+            </div>
+            <div class="bar"><i id="bar"></i></div>
+            <p class="msg" id="barMsg"></p>
+            <div id="lines"></div>
+            <div id="co"></div>
+        </aside>
+        <div class="modal" id="modal"><div class="box" id="mbox"></div></div>
+        <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+        <script src="new.js"></script>
+    </body>
+</html>
