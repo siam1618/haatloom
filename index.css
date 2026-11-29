@@ -415,19 +415,19 @@ h2 {
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    min-height: 240px;
+    min-height: 200px;
     counter-increment: step-counter;
     transition: background 0.3s ease;
 }
 
 .steps div::before {
-    content: "0" counter(step-counter) " / PROCESS";
+    content: "0" counter(step-counter);
     font-family: var(--font-mono);
     font-size: 12px;
     font-weight: 700;
     letter-spacing: 0.12em;
     opacity: 0.55;
-    margin-bottom: 36px;
+    margin-bottom: 20px;
     display: block;
 }
 
@@ -527,7 +527,7 @@ h2 {
 
 .p .im {
     aspect-ratio: 4 / 5;
-    background: var(--c, var(--surface));
+    background: var(--surface);
     display: grid;
     place-items: center;
     color: #f4f3ef;
@@ -682,7 +682,7 @@ h2 {
     width: 58px;
     height: 68px;
     border-radius: 8px;
-    background: var(--c, var(--hero-bg));
+    background: var(--hero-bg);
     overflow: hidden;
     flex: none;
 }
@@ -810,7 +810,7 @@ textarea:focus {
 }
 
 .modal .im {
-    background: var(--c, var(--surface));
+    background: var(--surface);
     min-height: 380px;
     border-right: 1px solid var(--border);
 }
@@ -925,7 +925,7 @@ footer .msg {
 /* =========================================================
 11. RESPONSIVE & ACCESSIBILITY
 ========================================================= */
-@media (max-width: 768px) {
+@media (max-width: 900px) {
     .hero {
         min-height: 82vh;
         padding-top: 7vh;
@@ -945,7 +945,7 @@ footer .msg {
         display: none;
     }
     .steps {
-        grid-template-columns: 1fr;
+        grid-template-columns: 1fr !important;
     }
 }
 
