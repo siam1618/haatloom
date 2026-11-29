@@ -11,8 +11,8 @@
     --line: rgba(13, 13, 13, 0.14);
     --line-strong: rgba(13, 13, 13, 0.28);
     --r: 14px;
-    --font-display: "Syne", sans-serif;
-    --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-display: "Unbounded", sans-serif;
+    --font-sans: "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
     --font-mono: "Space Mono", monospace;
 }
 
