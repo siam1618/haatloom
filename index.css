@@ -2,14 +2,14 @@
 1. DESIGN TOKENS & SYSTEM THEME (LIGHT / DARK)
 ========================================================= */
 :root {
-    --paper: #f4f3ef; /* Crisp Bone / Alabaster Canvas */
-    --ink: #0d0d0d; /* Obsidian Charcoal Ink */
-    --mist: #e7e5df; /* Warm Architectural Stone */
-    --indigo: #0d0d0d; /* Deep Obsidian Hero Surface */
-    --haldi: #d4ff00; /* Acid Volt / Chartreuse Accent */
-    --chilli: #ff3b1d; /* Signal Vermilion Alert */
-    --line: rgba(13, 13, 13, 0.14);
-    --line-strong: rgba(13, 13, 13, 0.28);
+    --bg: #f4f3ef; /* Primary page background */
+    --fg: #0d0d0d; /* Primary text & high-contrast ink */
+    --surface: #e7e5df; /* Cards, steps, and subtle containers */
+    --hero-bg: #0d0d0d; /* Hero & dark banner background */
+    --accent: #d4ff00; /* Primary brand highlight & CTAs */
+    --alert: #ff3b1d; /* Badges, progress bar, & error alerts */
+    --border: rgba(13, 13, 13, 0.14);
+    --border-strong: rgba(13, 13, 13, 0.28);
     --r: 14px;
     --font-display: "Unbounded", sans-serif;
     --font-sans: "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
@@ -18,12 +18,12 @@
 
 @media (prefers-color-scheme: dark) {
     :root {
-        --paper: #0a0a0a;
-        --ink: #f4f3ef;
-        --mist: #161616;
-        --indigo: #111111;
-        --line: rgba(244, 243, 239, 0.14);
-        --line-strong: rgba(244, 243, 239, 0.3);
+        --bg: #0a0a0a;
+        --fg: #f4f3ef;
+        --surface: #161616;
+        --hero-bg: #111111;
+        --border: rgba(244, 243, 239, 0.14);
+        --border-strong: rgba(244, 243, 239, 0.3);
     }
 }
 
@@ -39,20 +39,20 @@
 
 html {
     scroll-behavior: smooth;
-    background: var(--paper);
+    background: var(--bg);
 }
 
 body {
     font: 400 16px/1.6 var(--font-sans);
-    background: var(--paper);
-    color: var(--ink);
+    background: var(--bg);
+    color: var(--fg);
     overflow-x: hidden;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
 }
 
 ::selection {
-    background: var(--haldi);
+    background: var(--accent);
     color: #0d0d0d;
 }
 
@@ -76,7 +76,7 @@ button {
 }
 
 :focus-visible {
-    outline: 2px solid var(--haldi);
+    outline: 2px solid var(--accent);
     outline-offset: 3px;
 }
 
@@ -91,10 +91,10 @@ nav {
     justify-content: space-between;
     align-items: center;
     padding: 16px 5vw;
-    background: color-mix(in srgb, var(--paper) 84%, transparent);
+    background: color-mix(in srgb, var(--bg) 84%, transparent);
     backdrop-filter: blur(18px) saturate(140%);
     -webkit-backdrop-filter: blur(18px) saturate(140%);
-    border-bottom: 1px solid var(--line);
+    border-bottom: 1px solid var(--border);
 }
 
 .logo {
@@ -109,7 +109,7 @@ nav {
 
 .logo i {
     font-style: normal;
-    color: var(--chilli);
+    color: var(--alert);
     position: relative;
 }
 
@@ -117,9 +117,9 @@ nav {
     display: inline-flex;
     align-items: center;
     gap: 10px;
-    background: var(--ink);
-    color: var(--paper);
-    border: 1px solid var(--ink);
+    background: var(--fg);
+    color: var(--bg);
+    border: 1px solid var(--fg);
     border-radius: 999px;
     padding: 10px 12px 10px 22px;
     font-family: var(--font-mono);
@@ -136,13 +136,13 @@ nav {
 
 .cartbtn:hover {
     transform: translateY(-2px);
-    background: var(--haldi);
+    background: var(--accent);
     color: #0d0d0d;
     border-color: #0d0d0d;
 }
 
 .cartbtn b {
-    background: var(--haldi);
+    background: var(--accent);
     color: #0d0d0d;
     border-radius: 999px;
     padding: 3px 10px;
@@ -156,7 +156,7 @@ nav {
 
 .cartbtn:hover b {
     background: #0d0d0d;
-    color: var(--haldi);
+    color: var(--accent);
 }
 
 /* =========================================================
@@ -168,7 +168,7 @@ nav {
     padding: 10vh 5vw 12vh;
     display: grid;
     align-content: center;
-    background-color: var(--indigo);
+    background-color: var(--hero-bg);
     background-image: radial-gradient(circle at 82% 24%, rgba(212, 255, 0, 0.14) 0%, transparent 42%), linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px), linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
     background-size:
         100% 100%,
@@ -185,7 +185,7 @@ nav {
     font-size: 12px;
     letter-spacing: 0.16em;
     text-transform: uppercase;
-    color: var(--haldi);
+    color: var(--accent);
     margin-bottom: 24px;
     display: inline-block;
     opacity: 0;
@@ -244,7 +244,7 @@ nav {
     align-items: center;
     gap: 14px;
     justify-self: start;
-    background: var(--haldi);
+    background: var(--accent);
     color: #0d0d0d;
     font-family: var(--font-mono);
     font-size: 14px;
@@ -254,7 +254,7 @@ nav {
     text-decoration: none;
     padding: 20px 34px;
     border-radius: 999px;
-    border: 1px solid var(--haldi);
+    border: 1px solid var(--accent);
     transition:
         transform 0.3s cubic-bezier(0.16, 1, 0.3, 1),
         box-shadow 0.3s,
@@ -265,7 +265,7 @@ nav {
 }
 
 .cta::after {
-    content: "↓";
+    content: "||";
     font-size: 16px;
     transition: transform 0.3s ease;
 }
@@ -305,13 +305,13 @@ nav {
 .tag .str {
     width: 1.5px;
     height: 92px;
-    background: linear-gradient(to bottom, rgba(212, 255, 0, 0.3), var(--haldi));
+    background: linear-gradient(to bottom, rgba(212, 255, 0, 0.3), var(--accent));
     margin: 0 auto;
 }
 
 .tag .card {
     position: relative;
-    background: var(--haldi);
+    background: var(--accent);
     color: #0d0d0d;
     border-radius: 12px;
     padding: 28px 18px 22px;
@@ -354,7 +354,7 @@ nav {
 5. TICKER MARQUEE STRIP
 ========================================================= */
 .marq {
-    background: var(--haldi);
+    background: var(--accent);
     color: #0d0d0d;
     overflow: hidden;
     white-space: nowrap;
@@ -401,17 +401,17 @@ h2 {
     grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
     gap: 0;
     margin-top: 48px;
-    border: 1px solid var(--line-strong);
+    border: 1px solid var(--border-strong);
     border-radius: var(--r);
     overflow: hidden;
-    background: var(--line);
+    background: var(--border);
 }
 
 .steps div {
     padding: clamp(28px, 3.5vw, 44px);
-    background: var(--paper);
-    border-right: 1px solid var(--line);
-    border-bottom: 1px solid var(--line);
+    background: var(--bg);
+    border-right: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
     display: flex;
     flex-direction: column;
     justify-content: space-between;
@@ -432,7 +432,7 @@ h2 {
 }
 
 .steps div:nth-child(2) {
-    background: var(--haldi);
+    background: var(--accent);
     color: #0d0d0d;
 }
 
@@ -469,13 +469,13 @@ h2 {
     flex-wrap: wrap;
     margin: 36px 0 40px;
     padding-bottom: 24px;
-    border-bottom: 1px solid var(--line);
+    border-bottom: 1px solid var(--border);
 }
 
 .chip {
-    border: 1px solid var(--line-strong);
+    border: 1px solid var(--border-strong);
     background: transparent;
-    color: var(--ink);
+    color: var(--fg);
     border-radius: 999px;
     padding: 10px 22px;
     font-family: var(--font-mono);
@@ -488,9 +488,9 @@ h2 {
 
 .chip.on,
 .chip:hover {
-    background: var(--ink);
-    color: var(--paper);
-    border-color: var(--ink);
+    background: var(--fg);
+    color: var(--bg);
+    border-color: var(--fg);
     transform: translateY(-2px);
 }
 
@@ -508,8 +508,8 @@ h2 {
 .p {
     border-radius: var(--r);
     overflow: hidden;
-    background: var(--paper);
-    border: 1px solid var(--line);
+    background: var(--bg);
+    border: 1px solid var(--border);
     transition:
         transform 0.4s cubic-bezier(0.16, 1, 0.3, 1),
         border-color 0.3s,
@@ -521,20 +521,20 @@ h2 {
 
 .p:hover {
     transform: translateY(-8px);
-    border-color: var(--ink);
+    border-color: var(--fg);
     box-shadow: 0 24px 44px -18px rgba(0, 0, 0, 0.22);
 }
 
 .p .im {
     aspect-ratio: 4 / 5;
-    background: var(--c, var(--mist));
+    background: var(--c, var(--surface));
     display: grid;
     place-items: center;
     color: #f4f3ef;
     font: 800 32px var(--font-display);
     overflow: hidden;
     position: relative;
-    border-bottom: 1px solid var(--line);
+    border-bottom: 1px solid var(--border);
 }
 
 .p .im img {
@@ -578,7 +578,7 @@ h2 {
     font-size: 21px;
     margin-top: auto;
     padding-top: 12px;
-    border-top: 1px dashed var(--line);
+    border-top: 1px dashed var(--border);
     display: flex;
     align-items: baseline;
     flex-wrap: wrap;
@@ -594,7 +594,7 @@ h2 {
 
 .badge {
     display: inline-block;
-    background: var(--chilli);
+    background: var(--alert);
     color: #fff;
     font-family: var(--font-mono);
     font-size: 11px;
@@ -615,7 +615,7 @@ h2 {
     font-size: 14px;
     text-transform: uppercase;
     letter-spacing: 0.08em;
-    border: 1px dashed var(--line-strong);
+    border: 1px dashed var(--border-strong);
     border-radius: var(--r);
     opacity: 0.75;
 }
@@ -646,8 +646,8 @@ h2 {
     right: 0;
     height: 100%;
     width: min(480px, 100%);
-    background: var(--paper);
-    border-left: 1px solid var(--line-strong);
+    background: var(--bg);
+    border-left: 1px solid var(--border-strong);
     z-index: 50;
     transform: translateX(105%);
     transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
@@ -672,8 +672,8 @@ h2 {
     display: flex;
     gap: 14px;
     align-items: center;
-    background: var(--mist);
-    border: 1px solid var(--line);
+    background: var(--surface);
+    border: 1px solid var(--border);
     padding: 12px;
     border-radius: 12px;
 }
@@ -682,7 +682,7 @@ h2 {
     width: 58px;
     height: 68px;
     border-radius: 8px;
-    background: var(--c, var(--indigo));
+    background: var(--c, var(--hero-bg));
     overflow: hidden;
     flex: none;
 }
@@ -705,9 +705,9 @@ h2 {
     width: 30px;
     height: 30px;
     border-radius: 50%;
-    border: 1px solid var(--ink);
-    background: var(--ink);
-    color: var(--paper);
+    border: 1px solid var(--fg);
+    background: var(--fg);
+    color: var(--bg);
     font-family: var(--font-mono);
     font-weight: 700;
     display: inline-grid;
@@ -719,9 +719,9 @@ h2 {
 }
 
 .qty button:hover {
-    background: var(--haldi);
+    background: var(--accent);
     color: #0d0d0d;
-    border-color: var(--haldi);
+    border-color: var(--accent);
 }
 
 input,
@@ -730,9 +730,9 @@ textarea {
     width: 100%;
     padding: 14px 16px;
     border-radius: 12px;
-    border: 1px solid var(--line-strong);
-    background: var(--paper);
-    color: var(--ink);
+    border: 1px solid var(--border-strong);
+    background: var(--bg);
+    color: var(--fg);
     font: 500 15px var(--font-sans);
     margin-top: 8px;
     transition:
@@ -744,23 +744,23 @@ input:focus,
 select:focus,
 textarea:focus {
     outline: none;
-    border-color: var(--ink);
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--haldi) 45%, transparent);
+    border-color: var(--fg);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 45%, transparent);
 }
 
 /* Minimum Order Progress Bar */
 .bar {
     height: 10px;
     border-radius: 999px;
-    background: var(--mist);
-    border: 1px solid var(--line);
+    background: var(--surface);
+    border: 1px solid var(--border);
     overflow: hidden;
 }
 
 .bar i {
     display: block;
     height: 100%;
-    background: var(--chilli);
+    background: var(--alert);
     transition:
         width 0.5s cubic-bezier(0.16, 1, 0.3, 1),
         background 0.4s;
@@ -790,8 +790,8 @@ textarea:focus {
 }
 
 .modal .box {
-    background: var(--paper);
-    border: 1px solid var(--line-strong);
+    background: var(--bg);
+    border: 1px solid var(--border-strong);
     border-radius: 20px;
     max-width: 900px;
     width: 100%;
@@ -810,9 +810,9 @@ textarea:focus {
 }
 
 .modal .im {
-    background: var(--c, var(--mist));
+    background: var(--c, var(--surface));
     min-height: 380px;
-    border-right: 1px solid var(--line);
+    border-right: 1px solid var(--border);
 }
 
 .modal img {
@@ -839,9 +839,9 @@ textarea:focus {
     width: 100%;
     padding: 16px 24px;
     border-radius: 999px;
-    border: 1px solid var(--ink);
-    background: var(--ink);
-    color: var(--paper);
+    border: 1px solid var(--fg);
+    background: var(--fg);
+    color: var(--bg);
     font-family: var(--font-mono);
     font-size: 13.5px;
     font-weight: 700;
@@ -857,9 +857,9 @@ textarea:focus {
 
 .big:hover {
     transform: translateY(-2px);
-    background: var(--haldi);
+    background: var(--accent);
     color: #0d0d0d;
-    border-color: var(--haldi);
+    border-color: var(--accent);
 }
 
 .big.wa {
@@ -919,7 +919,7 @@ footer .msg {
     font-family: var(--font-mono);
     font-size: 14px;
     line-height: 1.7;
-    color: var(--haldi);
+    color: var(--accent);
 }
 
 /* =========================================================
@@ -939,7 +939,7 @@ footer .msg {
     .modal .im {
         min-height: 260px;
         border-right: 0;
-        border-bottom: 1px solid var(--line);
+        border-bottom: 1px solid var(--border);
     }
     .tag {
         display: none;
