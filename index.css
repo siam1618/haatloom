@@ -441,8 +441,9 @@ h2 {
 }
 
 .steps h3 {
-    font-size: clamp(26px, 2.5vw, 34px);
+    font-size: clamp(26px, 3.5vw, 34px);
     margin-bottom: 12px;
+    text-transform: uppercase;
     letter-spacing: -0.03em;
 }
 
@@ -501,7 +502,7 @@ h2 {
 .grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(275px, 1fr));
-    gap: 28px;
+    gap: 15px;
 }
 
 /* Product Card (.p) */
@@ -718,10 +719,17 @@ h2 {
         color 0.2s;
 }
 
-.qty button:hover {
+.qty button:hover:not(:disabled) {
+    transform: translate(-1px, -1px);
     background: var(--accent);
-    color: #0d0d0d;
-    border-color: var(--accent);
+    color: var(--fg);
+    border-color: var(--fg);
+    box-shadow: 3px 3px 0 var(--alert);
+}
+
+.qty button:active:not(:disabled) {
+    transform: translate(1px, 1px);
+    box-shadow: 1px 1px 0 var(--alert);
 }
 
 input,
@@ -774,67 +782,200 @@ textarea:focus {
 }
 
 /* =========================================================
-9. QUICK-VIEW EDITORIAL MODAL
+9. FULL-SCREEN TWO-SECTION PRODUCT VIEW
 ========================================================= */
 .modal {
     position: fixed;
     inset: 0;
     z-index: 60;
     display: none;
-    place-items: center;
-    padding: 20px;
+    background: var(--bg);
+    overflow-y: auto;
 }
 
 .modal.on {
-    display: grid;
+    display: flex;
+    flex-direction: column;
+    animation: modalFadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.modal .box {
-    background: var(--bg);
-    border: 1px solid var(--border-strong);
-    border-radius: 20px;
-    max-width: 900px;
-    width: 100%;
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    overflow: hidden;
-    box-shadow: 0 32px 72px rgba(0, 0, 0, 0.45);
-    animation: pop 0.45s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-@keyframes pop {
+@keyframes modalFadeIn {
     from {
-        transform: scale(0.92) translateY(14px);
         opacity: 0;
+    }
+    to {
+        opacity: 1;
     }
 }
 
+.modal-topbar {
+    position: fixed;
+    top: 18px;
+    right: 22px;
+    z-index: 10;
+}
+
+.exit-btn {
+    width: 46px;
+    height: 46px;
+    border-radius: 999px;
+    border: 1px solid var(--border-strong);
+    background: color-mix(in srgb, var(--bg) 86%, transparent);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    color: var(--fg);
+    font-family: var(--font-mono);
+    font-size: 18px;
+    font-weight: 700;
+    display: grid;
+    place-items: center;
+    transition:
+        background 0.2s ease,
+        color 0.2s ease,
+        border-color 0.2s ease,
+        transform 0.2s ease;
+}
+
+.exit-btn:hover {
+    background: var(--alert);
+    border-color: var(--alert);
+    color: #ffffff;
+    transform: scale(1.05);
+}
+
+.modal .box {
+    flex: 1;
+    width: 100%;
+    max-width: none;
+    min-height: 100dvh;
+    background: var(--bg);
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    animation: none;
+}
+
+/* Section 1: Full-bleed Image Section */
 .modal .im {
     background: var(--surface);
-    min-height: 380px;
     border-right: 1px solid var(--border);
+    width: 100%;
+    height:100%;
+    overflow: hidden;
+    position: relative;
 }
 
-.modal img {
-    width: 102%;
-    height: 102%;
-    object-fit: cover;
+.modal .im img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+    border-radius: 0;
+    border: 0;
 }
 
+.modal .im-placeholder {
+    width: 100%;
+    height: 100%;
+    display: grid;
+    place-items: center;
+    font-family: var(--font-display);
+    font-size: clamp(28px, 4vw, 48px);
+    font-weight: 800;
+    text-transform: uppercase;
+    color: var(--fg);
+    opacity: 0.45;
+    padding: 32px;
+    text-align: center;
+}
+
+/* Section 2: Details & Actions Section */
 .modal .in {
-    padding: clamp(24px, 3.5vw, 38px);
+    padding: clamp(32px, 5vw, 72px) clamp(24px, 4vw, 56px);
     display: flex;
     flex-direction: column;
     justify-content: center;
+    gap: 18px;
+    max-width: 640px;
 }
 
 .modal .in h2,
 .modal .in h3 {
-    font-size: clamp(28px, 3vw, 38px);
-    margin-bottom: 10px;
+    font-size: clamp(30px, 4vw, 48px);
+    line-height: 0.96;
+    margin-bottom: 0;
+    text-transform: uppercase;
 }
 
-/* Action Buttons */
+.pdp-specs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 4px;
+}
+
+.pdp-spec {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 14px;
+}
+
+.pdp-spec span {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    opacity: 0.6;
+    margin-bottom: 4px;
+}
+
+.pdp-spec strong {
+    font-family: var(--font-mono);
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.pdp-desc {
+    font-size: 16px;
+    line-height: 1.6;
+    opacity: 0.88;
+}
+
+.pdp-qty-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 14px 18px;
+    border: 1px solid var(--border-strong);
+    border-radius: 12px;
+    background: var(--surface);
+}
+
+.pdp-qty-row label {
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.pdp-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 4px;
+}
+
+.pdp-actions .big,
+.pdp-actions .big.wa {
+    margin-top: 0;
+}
+
 .big {
     width: 100%;
     padding: 16px 24px;
@@ -855,11 +996,17 @@ textarea:focus {
         border-color 0.22s;
 }
 
-.big:hover {
-    transform: translateY(-2px);
+.big:hover:not(:disabled) {
+    transform: translate(-2px, -3px);
     background: var(--accent);
     color: #0d0d0d;
     border-color: var(--fg);
+    box-shadow: 5px 5px 0 var(--alert);
+}
+
+.big:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
 }
 
 .big.wa {
@@ -869,22 +1016,11 @@ textarea:focus {
 }
 
 .big.wa:hover {
+    transform: translate(-2px, -3px);
     background: #25d366;
-    border-color: #25d366;
+    border-color: var(--fg);
     color: #072914;
-}
-
-/* Order Confirmation State */
-.ok {
-    text-align: center;
-    padding: 44px 16px;
-}
-
-.ok .tick {
-    font-size: 68px;
-    line-height: 1;
-    margin-bottom: 16px;
-    animation: pop 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+    box-shadow: 5px 5px 0 var(--alert);
 }
 
 /* =========================================================
@@ -933,13 +1069,17 @@ footer .msg {
     }
     .modal .box {
         grid-template-columns: 1fr;
-        max-height: 90vh;
-        overflow-y: auto;
+        min-height: auto;
     }
     .modal .im {
-        min-height: 260px;
+        min-height: 55dvh;
+        height: 55dvh;
         border-right: 0;
         border-bottom: 1px solid var(--border);
+    }
+    .modal .in {
+        max-width: none;
+        justify-content: flex-start;
     }
     .steps {
         grid-template-columns: 1fr !important;
@@ -960,4 +1100,97 @@ footer .msg {
         animation-delay: 0s !important;
         transition: none !important;
     }
+}
+
+/* ====================
+NICE HOVER
+====================*/
+
+/* 3. Navigation basket button */
+.cartbtn:hover {
+    transform: translate(-2px, -2px);
+    background: var(--accent);
+    color: #0d0d0d;
+    border-color: #0d0d0d;
+    box-shadow: 4px 4px 0 var(--alert);
+}
+
+.cartbtn:hover b {
+    background: #0d0d0d;
+    color: var(--accent);
+}
+
+/* 4. Hero CTA button */
+.cta:hover {
+    transform: translate(-3px, -3px);
+    background: #f4f3ef;
+    border-color: #f4f3ef;
+    box-shadow: 6px 6px 0 var(--alert);
+}
+
+/* 7. Filter chips */
+.chip.on,
+.chip:hover {
+    background: var(--fg);
+    color: var(--bg);
+    border-color: var(--fg);
+    transform: translate(-2px, -2px);
+}
+
+.chip.on {
+    box-shadow: 4px 4px 0 var(--alert);
+}
+
+.chip:hover {
+    box-shadow: 4px 4px 0 var(--alert);
+}
+
+/* 7. Product cards */
+.p:hover {
+    transform: translate(-4px, -6px);
+    border-color: var(--fg);
+    box-shadow: 6px 8px 0 var(--alert);
+}
+
+/* 8. Quantity step buttons */
+.qty button:hover {
+    transform: translate(-1px, -1px);
+    background: var(--accent);
+    color: #0d0d0d;
+    border-color: var(--fg);
+    box-shadow: 3px 3px 0 var(--alert);
+}
+
+/* 9. Full-screen modal top buttons */
+.nav-pill:hover {
+    transform: translate(-2px, -2px);
+    background: var(--fg);
+    color: var(--bg);
+    border-color: var(--fg);
+    box-shadow: 4px 4px 0 var(--alert);
+}
+
+.exit-btn:hover {
+    transform: translate(-2px, -2px);
+    background: var(--alert);
+    border-color: var(--fg);
+    color: #ffffff;
+    box-shadow: 4px 4px 0 var(--fg);
+}
+
+/* 9. Primary & WhatsApp action buttons */
+.big:hover:not(:disabled) {
+    transform: translate(-2px, -3px);
+    background: var(--accent);
+    color: #0d0d0d;
+    border-color: var(--fg);
+    box-shadow: 5px 5px 0 var(--alert);
+}
+
+.big.wa:hover {
+    transform: translate(-2px, -3px);
+    background: #25d366;
+    border-color: var(--fg);
+    color: #072914;
+    box-shadow: 5px 5px 0 var(--alert);
 }

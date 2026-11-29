@@ -72,12 +72,17 @@ const demo = [
 
 let P = [],
     cart = JSON.parse(localStorage.getItem("hl_cart") || "{}"),
-    cat = "All";
+    cat = "All",
+    activeProductId = null,
+    pdpQty = 1,
+    closingFromPopstate = false;
+
 const $ = (id) => document.getElementById(id),
     tk = (n) => "৳" + Number(n).toLocaleString("en-IN");
 const sb = CFG.SUPABASE_URL
     ? supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_KEY)
     : null;
+
 async function load() {
     if (sb) {
         const { data } = await sb
@@ -89,11 +94,13 @@ async function load() {
     } else P = demo;
     render();
 }
+
 function img(p, i) {
     return p.image_url
         ? `<img src="${p.image_url}" alt="${p.name}" loading="lazy">`
         : p.brand || p.name;
 }
+
 function render() {
     const cats = ["All", ...new Set(P.map((p) => p.category).filter(Boolean))];
     $("filters").innerHTML = cats
@@ -104,11 +111,11 @@ function render() {
         .join("");
     const L = P.filter((p) => cat == "All" || p.category == cat);
     $("grid").innerHTML = L.length
-    ? L.map(
-          (p) =>
-              `<article class="p" data-id="${p.id}" tabindex="0"><div class="im">${img(p)}</div><div class="in"><h3>${p.name}</h3><div class="meta">${p.brand || ""} · Size ${p.size || "-"}</div><div class="price">${tk(p.price)}${p.mrp ? `<s>${tk(p.mrp)}</s>` : ""}${p.stock <= 5 ? '<span class="badge">Only ' + p.stock + " left</span>" : ""}</div></div></article>`,
-      ).join("")
-    : '<p class="empty">New pieces are being photographed. Check back soon.</p>';
+        ? L.map(
+              (p) =>
+                  `<article class="p" data-id="${p.id}" tabindex="0"><div class="im">${img(p)}</div><div class="in"><h3>${p.name}</h3><div class="meta">${p.brand || ""} · Size ${p.size || "-"}</div><div class="price">${tk(p.price)}${p.mrp ? `<s>${tk(p.mrp)}</s>` : ""}${p.stock <= 5 ? '<span class="badge">Only ' + p.stock + " left</span>" : ""}</div></div></article>`,
+          ).join("")
+        : '<p class="empty">New pieces are being photographed. Check back soon.</p>';
     const brands = [...new Set(P.map((p) => p.brand).filter(Boolean))];
     const m = (brands.length ? brands : ["Original"])
         .map((b) => b + " · 100% genuine · ")
@@ -118,6 +125,40 @@ function render() {
     $("contact").innerHTML =
         `Order help: <a href="https://wa.me/${CFG.WHATSAPP}">WhatsApp us</a>`;
 }
+
+function closeModal(fromPopstate = false) {
+    const modal = $("modal");
+    if (!modal.classList.contains("on")) return;
+
+    modal.classList.remove("on");
+    document.body.style.overflow = "";
+    activeProductId = null;
+    pdpQty = 1;
+
+    if (!fromPopstate && window.history.state && window.history.state.pdpOpen) {
+        closingFromPopstate = true;
+        window.history.back();
+    }
+}
+
+window.addEventListener("popstate", () => {
+    if (closingFromPopstate) {
+        closingFromPopstate = false;
+        return;
+    }
+    if ($("modal").classList.contains("on")) {
+        closeModal(true);
+    }
+});
+
+document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && $("modal").classList.contains("on")) {
+        closeModal(false);
+    }
+});
+
+$("pdpExit").addEventListener("click", () => closeModal(false));
+
 document.addEventListener("click", (e) => {
     const c = e.target.closest("[data-c]");
     if (c) {
@@ -126,10 +167,20 @@ document.addEventListener("click", (e) => {
     }
     const a = e.target.closest(".p");
     if (a) openP(a.dataset.id);
+
+    const step = e.target.closest("[data-pdp-step]");
+    if (step && activeProductId) {
+        const p = P.find((x) => x.id == activeProductId);
+        const maxStock = p?.stock > 0 ? p.stock : 99;
+        pdpQty = Math.min(maxStock, Math.max(1, pdpQty + Number(step.dataset.pdpStep)));
+        const out = $("pdpQtyVal");
+        if (out) out.textContent = pdpQty;
+    }
+
     const ad = e.target.closest("[data-add]");
     if (ad) {
-        add(ad.dataset.add, 1);
-        $("modal").classList.remove("on");
+        add(ad.dataset.add, pdpQty);
+        closeModal(false);
         openCart();
     }
     const q = e.target.closest("[data-q]");
@@ -137,29 +188,84 @@ document.addEventListener("click", (e) => {
         add(q.dataset.id, +q.dataset.q);
         drawLines();
     }
-    if (e.target == $("modal")) $("modal").classList.remove("on");
 });
+
 function openP(id) {
     const p = P.find((x) => x.id == id);
-    $("mbox").innerHTML =
-        `<div class="im" style="display:grid;place-items:center">${img(p)}</div><div class="in"><h2 style="font-size:36px">${p.name}</h2><p class="msg">${p.brand || ""} · Size ${p.size || "-"}</p><p style="margin:14px 0">${p.description || ""}</p><div class="price">${tk(p.price)} <span class="msg">per piece</span></div><button class="big" data-add="${p.id}">Add to basket</button></div>`;
+    if (!p) return;
+
+    activeProductId = id;
+    pdpQty = 1;
+
+    if (!window.history.state || !window.history.state.pdpOpen) {
+        window.history.pushState({ pdpOpen: true, id }, "", `#product-${encodeURIComponent(id)}`);
+    }
+
+    const mediaHtml = p.image_url
+        ? `<img src="${p.image_url}" alt="${p.name}">`
+        : `<div class="im-placeholder">${p.brand || p.name}</div>`;
+
+    const waText = encodeURIComponent(`Hi Haaloom, I'm interested in ${p.name} (${p.brand || "Original"}, Size ${p.size || "-"}) — ${tk(p.price)}/pc.`);
+
+    $("mbox").innerHTML = `
+        <div class="im">${mediaHtml}</div>
+        <div class="in">
+            <h2 id="pdpTitle">${p.name}</h2>
+            <div class="price" style="border-top:0;padding-top:4px;font-size:26px">
+                ${tk(p.price)}
+                ${p.mrp ? `<s>${tk(p.mrp)}</s>` : ""}
+                <span class="msg" style="font-family:var(--font-mono);font-size:13px">per piece</span>
+                ${p.stock > 0 && p.stock <= 5 ? `<span class="badge">Only ${p.stock} left</span>` : ""}
+            </div>
+            <div class="pdp-specs">
+                <div class="pdp-spec"><span>Brand</span><strong>${p.brand || "Original"}</strong></div>
+                <div class="pdp-spec"><span>Category</span><strong>${p.category || "General"}</strong></div>
+                <div class="pdp-spec"><span>Sizes</span><strong>${p.size || "-"}</strong></div>
+                <div class="pdp-spec"><span>Availability</span><strong>${p.stock > 0 ? `${p.stock} pcs available` : "Limited Drop"}</strong></div>
+            </div>
+            <p class="pdp-desc">${p.description || "Genuine thrift-sourced branded piece inspected for quality."}</p>
+            <div class="pdp-qty-row">
+                <label for="pdpQtyVal">Quantity (pcs)</label>
+                <div class="qty">
+                    <button type="button" data-pdp-step="-1" aria-label="Decrease quantity">−</button>
+                    <span id="pdpQtyVal">${pdpQty}</span>
+                    <button type="button" data-pdp-step="1" aria-label="Increase quantity">+</button>
+                </div>
+            </div>
+            <div class="pdp-actions">
+                <button type="button" class="big" data-add="${p.id}">Add to basket</button>
+                <a class="big wa" style="display:block;text-decoration:none;text-align:center" target="_blank" rel="noopener" href="https://wa.me/${CFG.WHATSAPP}?text=${waText}">Ask on WhatsApp</a>
+            </div>
+        </div>
+    `;
+
     $("modal").classList.add("on");
+    $("modal").scrollTop = 0;
+    document.body.style.overflow = "hidden";
 }
+
 function add(id, n) {
-    cart[id] = Math.max(0, (cart[id] || 0) + n);
-    if (!cart[id]) delete cart[id];
+    const p = P.find((x) => x.id == id);
+    const maxStock = p?.stock > 0 ? p.stock : Infinity;
+    const next = Math.min(maxStock, Math.max(0, (cart[id] || 0) + n));
+    if (!next) delete cart[id];
+    else cart[id] = next;
     localStorage.setItem("hl_cart", JSON.stringify(cart));
     upd();
 }
+
+
 const qty = () => Object.values(cart).reduce((a, b) => a + b, 0),
     total = () =>
         Object.entries(cart).reduce(
             (s, [id, n]) => s + n * (P.find((p) => p.id == id)?.price || 0),
             0,
         );
+
 function upd() {
     $("cnt").textContent = qty();
 }
+
 function drawLines() {
     upd();
     const q = qty(),
@@ -184,18 +290,22 @@ function drawLines() {
         ? `<h3 style="font-size:22px;margin-top:8px">Total ${tk(total())}</h3><form id="f"><input name="name" placeholder="Your name" required><input name="shop" placeholder="Shop name (optional)"><input name="phone" type="tel" placeholder="Phone (01XXXXXXXXX)" pattern="01[0-9]{9}" required><select name="district" required><option value="">Select district</option>${DISTRICTS.map((d) => `<option>${d}</option>`).join("")}</select><textarea name="address" rows="2" placeholder="Full address" required></textarea><button class="big" id="sub" ${q < CFG.MIN_QTY ? "disabled style='opacity:.4'" : ""}>Place order</button></form>`
         : "";
 }
+
 function openCart() {
     $("drawer").classList.add("on");
     $("ov").classList.add("on");
     drawLines();
 }
+
 function closeCart() {
     $("drawer").classList.remove("on");
     $("ov").classList.remove("on");
 }
+
 $("openCart").onclick = openCart;
 $("closeCart").onclick = closeCart;
 $("ov").onclick = closeCart;
+
 document.addEventListener("submit", async (e) => {
     e.preventDefault();
     const f = Object.fromEntries(new FormData(e.target)),
@@ -237,5 +347,6 @@ document.addEventListener("submit", async (e) => {
         b.disabled = false;
     }
 });
+
 load();
 upd();
