@@ -82,7 +82,7 @@ function drawLines() {
     const q = qty(),
         pct = Math.min(100, (q / CFG.MIN_QTY) * 100);
     $("bar").style.width = pct + "%";
-    $("bar").style.background = q >= CFG.MIN_QTY ? "#0F9D58" : "var(--chilli)";
+    $("bar").style.background = q >= CFG.MIN_QTY ? "var(--accent)" : "var(--alert)";
     $("barMsg").textContent = q >= CFG.MIN_QTY ? "Wholesale unlocked. Ready to order." : `Add ${CFG.MIN_QTY - q} more piece${CFG.MIN_QTY - q > 1 ? "s" : ""} to order.`;
     $("lines").innerHTML =
         Object.entries(cart)
