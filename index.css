@@ -621,6 +621,15 @@ h2 {
     opacity: 0.75;
 }
 
+.basket-total {
+    font-family: var(--font-mono);
+    font-size: 22px;
+    font-weight: 900;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    margin-top: 8px;
+}
+
 /* =========================================================
 8. OVERLAY & SLIDE-OVER WHOLESALE BASKET DRAWER
 ========================================================= */
