@@ -534,18 +534,18 @@ h2 {
     font: 800 32px var(--font-display);
     overflow: hidden;
     position: relative;
-    border-bottom: 1px solid var(--border);
+    border-bottom: 1px solid var(--fg);
 }
 
 .p .im img {
-    width: 100%;
-    height: 100%;
+    width: 102%;
+    height: 102%;
     object-fit: cover;
     transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .p:hover img {
-    transform: scale(1.06);
+    transform: scale(1.05);
 }
 
 .p .in {
@@ -816,8 +816,8 @@ textarea:focus {
 }
 
 .modal img {
-    width: 100%;
-    height: 100%;
+    width: 102%;
+    height: 102%;
     object-fit: cover;
 }
 
@@ -859,7 +859,7 @@ textarea:focus {
     transform: translateY(-2px);
     background: var(--accent);
     color: #0d0d0d;
-    border-color: var(--accent);
+    border-color: var(--fg);
 }
 
 .big.wa {
