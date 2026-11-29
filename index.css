@@ -265,8 +265,8 @@ nav {
 }
 
 .cta::after {
-    content: "||";
-    font-size: 16px;
+    content: "↘";
+    font-size: 23px;
     transition: transform 0.3s ease;
 }
 
@@ -355,7 +355,7 @@ nav {
 ========================================================= */
 .marq {
     background: var(--accent);
-    color: #0d0d0d;
+    color: var(--fg);
     overflow: hidden;
     white-space: nowrap;
     font-family: var(--font-mono);
@@ -364,15 +364,15 @@ nav {
     letter-spacing: 0.1em;
     text-transform: uppercase;
     padding: 16px 0;
-    border-top: 1px solid #0d0d0d;
-    border-bottom: 1px solid #0d0d0d;
+    border-top: 1px solid var(--fg);
+    border-bottom: 1px solid var(--fg);
     position: relative;
     z-index: 4;
 }
 
 .marq div {
     display: inline-block;
-    animation: mq 28s linear infinite;
+    animation: mq 67s linear infinite;
 }
 
 @keyframes mq {
@@ -421,7 +421,7 @@ h2 {
 }
 
 .steps div::before {
-    content: "0" counter(step-counter);
+    content: "0" counter(step-counter) " TAP";
     font-family: var(--font-mono);
     font-size: 12px;
     font-weight: 700;
@@ -941,11 +941,14 @@ footer .msg {
         border-right: 0;
         border-bottom: 1px solid var(--border);
     }
-    .tag {
-        display: none;
-    }
     .steps {
         grid-template-columns: 1fr !important;
+    }
+}
+
+@media (max-width: 600px) {
+    .tag {
+        display: none;
     }
 }
 
