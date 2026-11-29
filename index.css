@@ -130,6 +130,7 @@ nav {
     transition:
         transform 0.25s cubic-bezier(0.2, 0.9, 0.2, 1),
         background 0.25s,
+        border-color 0.25s,
         color 0.25s;
 }
 
@@ -137,7 +138,7 @@ nav {
     transform: translateY(-2px);
     background: var(--haldi);
     color: #0d0d0d;
-    border-color: var(--haldi);
+    border-color: #0d0d0d;
 }
 
 .cartbtn b {
@@ -192,7 +193,7 @@ nav {
 }
 
 .hero h1 {
-    font-size: clamp(50px, 9vw, 140px);
+    font-size: clamp(50px, 9.5vw, 140px);
     font-weight: 800;
     max-width: 11.5ch;
     line-height: 0.9;
