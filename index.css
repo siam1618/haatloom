@@ -214,6 +214,7 @@ nav {
 .hero h1 span em {
     display: inline-block;
     font-style: normal;
+    padding-right: 5px;
     transform: translateY(115%);
     animation: up 0.95s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     animation-delay: calc(var(--i) * 0.11s);
@@ -453,11 +454,11 @@ h2 {
 7. FILTER CHIPS & ARCHIVE CATALOG GRID
 ========================================================= */
 #shop > .msg {
-    font-family: var(--font-sans);
-    font-size: 15.5px;
-    line-height: 1.55;
-    opacity: 0.85;
+    font-family: var(--font-mono);
+    font-size: 15px;
     text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--fg);
 }
 
 .filters {
@@ -817,7 +818,7 @@ textarea:focus {
     z-index: 10;
 }
 
-.exit-btn {
+.exit-btn, #closeCart {
     width: 45px;
     height: 45px;
     border-radius: 999px;
@@ -1127,7 +1128,7 @@ NICE HOVER
 .chip:hover {
     background: var(--fg);
     color: var(--bg);
-    border-color: var(--fg);
+    border-color: #0d0d0d;
     transform: translate(-2px, -2px);
     transition:
         transform 0.2s ease,
@@ -1138,6 +1139,7 @@ NICE HOVER
 }
 
 .chip.on {
+    border-color: #0d0d0d;
     background: var(--accent);
     color: #0d0d0d;
     box-shadow: 4px 4px 0 var(--alert);
@@ -1172,7 +1174,7 @@ NICE HOVER
     box-shadow: 4px 4px 0 var(--alert);
 }
 
-.exit-btn:hover {
+.exit-btn:hover, #closeCart:hover {
     transform: translate(-2px, -2px);
     background: var(--alert);
     border-color: #0d0d0d;
@@ -1184,6 +1186,7 @@ NICE HOVER
 .big.wa:hover {
     transform: translate(-2px, -3px);
     background: #25d366;
+    border-color: #0d0d0d;
     color: #072914;
     box-shadow: 5px 5px 0 var(--alert);
 }
