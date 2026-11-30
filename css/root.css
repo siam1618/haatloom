@@ -1,0 +1,25 @@
+:root {
+    --bg: #f4f3ef;
+    --fg: #0d0d0d;
+    --surface: #e7e5df;
+    --hero-bg: #0d0d0d;
+    --accent: #d4ff00;
+    --alert: #ff3b1d;
+    --border: rgba(13, 13, 13, 0.14);
+    --border-strong: rgba(13, 13, 13, 0.28);
+    --r: 14px;
+    --font-display: "Unbounded", sans-serif;
+    --font-sans: "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-mono: "Space Mono", monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --bg: #0a0a0a;
+        --fg: #f4f3ef;
+        --surface: #161616;
+        --hero-bg: #111111;
+        --border: rgba(244, 243, 239, 0.14);
+        --border-strong: rgba(244, 243, 239, 0.3);
+    }
+}
