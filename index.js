@@ -92,7 +92,35 @@ async function load() {
             .order("created_at", { ascending: false });
         P = data || [];
     } else P = demo;
+
+    syncCartWithCatalog();
     render();
+}
+
+function syncCartWithCatalog() {
+    const byId = new Map(P.map((p) => [String(p.id), p]));
+    let changed = false;
+
+    for (const id of Object.keys(cart)) {
+        const p = byId.get(String(id));
+        const maxStock = p && p.stock > 0 ? Number(p.stock) : 0;
+
+        if (!p || maxStock <= 0) {
+            delete cart[id];
+            changed = true;
+        } else if (cart[id] > maxStock) {
+            cart[id] = maxStock;
+            changed = true;
+        }
+    }
+
+    if (changed) {
+        localStorage.setItem("hl_cart", JSON.stringify(cart));
+    }
+    upd();
+    if ($("drawer").classList.contains("on")) {
+        drawLines();
+    }
 }
 
 function img(p, i) {

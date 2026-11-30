@@ -422,7 +422,7 @@ h2 {
 }
 
 .steps div::before {
-    content: "0" counter(step-counter) " TAP";
+    content: "0" counter(step-counter) " // TAP";
     font-family: var(--font-mono);
     font-size: 12px;
     font-weight: 700;
