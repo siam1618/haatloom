@@ -1053,49 +1053,6 @@ footer .msg {
     color: var(--accent);
 }
 
-/* =========================================================
-11. RESPONSIVE & ACCESSIBILITY
-========================================================= */
-@media (max-width: 900px) {
-    .hero {
-        min-height: 82vh;
-        padding-top: 7vh;
-        padding-bottom: 9vh;
-    }
-    .modal .box {
-        grid-template-columns: 1fr;
-        min-height: auto;
-    }
-    .modal .im {
-        min-height: 55dvh;
-        height: 55dvh;
-        border-right: 0;
-        border-bottom: 1px solid var(--border);
-    }
-    .modal .in {
-        max-width: none;
-        justify-content: flex-start;
-    }
-    .steps {
-        grid-template-columns: 1fr !important;
-    }
-}
-
-@media (max-width: 600px) {
-    .tag {
-        display: none;
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    *,
-    *::before,
-    *::after {
-        animation-duration: 0.01s !important;
-        animation-delay: 0s !important;
-        transition: none !important;
-    }
-}
 
 /* ====================
 NICE HOVER
@@ -1190,3 +1147,90 @@ NICE HOVER
     color: #072914;
     box-shadow: 5px 5px 0 var(--alert);
 }
+
+
+/* =========================================================
+11. RESPONSIVE & ACCESSIBILITY
+========================================================= */
+@media (max-width: 900px) {
+    .hero {
+        min-height: 82vh;
+        padding-top: 7vh;
+        padding-bottom: 9vh;
+    }
+    .modal .box {
+        grid-template-columns: 1fr;
+        min-height: auto;
+    }
+    .modal .im {
+        min-height: 55dvh;
+        height: 55dvh;
+        border-right: 0;
+        border-bottom: 1px solid var(--border);
+    }
+    .modal .in {
+        max-width: none;
+        justify-content: flex-start;
+    }
+    .steps {
+        grid-template-columns: 1fr !important;
+    }
+}
+
+@media (max-width: 600px) {
+    .tag {
+        display: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01s !important;
+        animation-delay: 0s !important;
+        transition: none !important;
+    }
+}
+
+
+
+
+
+@keyframes hl-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(1800px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.hl-reveal {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+}
+
+.hl-reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Optional: pure CSS animation class if you trigger it on load or class toggle */
+.hl-anim {
+  animation: hl-fade-up 0.6s ease-out both;
+}
+/*
+@media (prefers-reduced-motion: reduce) {
+  .hl-reveal,
+  .hl-anim {
+    opacity: 1 !important;
+    transform: none !important;
+    animation: none !important;
+    transition: none !important;
+  }
+}
+/*
