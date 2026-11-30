@@ -524,11 +524,11 @@ h2 {
 .p:hover {
     transform: translateY(-8px);
     border-color: var(--fg);
-    box-shadow: 0 24px 44px -18px rgba(0, 0, 0, 0.22);
+    box-shadow: 0 20px 20px -10px rgba(0, 0, 0, 0.22);
 }
 
 .p .im {
-    aspect-ratio: 4 / 5;
+    aspect-ratio: 1;
     background: var(--surface);
     display: grid;
     place-items: center;
@@ -536,12 +536,11 @@ h2 {
     font: 800 32px var(--font-display);
     overflow: hidden;
     position: relative;
-    border-bottom: 1px solid var(--fg);
 }
 
 .p .im img {
-    width: 102%;
-    height: 102%;
+    width: 101%;
+    height: 101%;
     object-fit: cover;
     transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
 }
