@@ -27,6 +27,7 @@ let P = [],
     cart = JSON.parse(localStorage.getItem("hl_cart") || "{}"),
     cat = "All",
     activeProductId = null,
+    activeSize = null,
     pdpQty = 1,
     closingFromPopstate = false;
 
@@ -35,6 +36,31 @@ const $ = (id) => document.getElementById(id),
 const sb = CFG.SUPABASE_URL
     ? supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_KEY)
     : null;
+
+function getSizes(p) {
+    if (!p || !p.size) return ["Standard"];
+    if (Array.isArray(p.size)) return p.size.map((s) => String(s).trim()).filter(Boolean);
+    const list = String(p.size)
+        .split(/[,/|]+/)
+        .map((s) => s.trim())
+        .filter(Boolean);
+    return list.length ? list : ["Standard"];
+}
+
+function getMaxStock(p, size) {
+    if (!p) return 0;
+    if (p.size_stock && typeof p.size_stock === "object" && size in p.size_stock) {
+        return Math.max(0, Number(p.size_stock[size]) || 0);
+    }
+    return p.stock > 0 ? Number(p.stock) : 0;
+}
+
+const makeKey = (id, size) => `${id}__${size || "Standard"}`;
+function parseKey(key) {
+    const idx = key.indexOf("__");
+    if (idx === -1) return { id: key, size: null };
+    return { id: key.slice(0, idx), size: key.slice(idx + 2) };
+}
 
 async function load() {
     if (sb) {
@@ -54,15 +80,24 @@ function syncCartWithCatalog() {
     const byId = new Map(P.map((p) => [String(p.id), p]));
     let changed = false;
 
-    for (const id of Object.keys(cart)) {
+    for (const key of Object.keys(cart)) {
+        const { id, size } = parseKey(key);
         const p = byId.get(String(id));
-        const maxStock = p && p.stock > 0 ? Number(p.stock) : 0;
 
-        if (!p || maxStock <= 0) {
-            delete cart[id];
+        if (!p || !size) {
+            delete cart[key];
             changed = true;
-        } else if (cart[id] > maxStock) {
-            cart[id] = maxStock;
+            continue;
+        }
+
+        const validSizes = getSizes(p);
+        const maxStock = getMaxStock(p, size);
+
+        if (!validSizes.includes(size) || maxStock <= 0) {
+            delete cart[key];
+            changed = true;
+        } else if (cart[key] > maxStock) {
+            cart[key] = maxStock;
             changed = true;
         }
     }
@@ -76,7 +111,7 @@ function syncCartWithCatalog() {
     }
 }
 
-function img(p, i) {
+function img(p) {
     return p.image_url
         ? `<img src="${p.image_url}" alt="${p.name}" loading="lazy">`
         : p.brand || p.name;
@@ -114,6 +149,7 @@ function closeModal(fromPopstate = false) {
     modal.classList.remove("on");
     document.body.style.overflow = "";
     activeProductId = null;
+    activeSize = null;
     pdpQty = 1;
 
     if (!fromPopstate && window.history.state && window.history.state.pdpOpen) {
@@ -149,12 +185,47 @@ document.addEventListener("click", (e) => {
     const a = e.target.closest(".p");
     if (a) openP(a.dataset.id);
 
+    const szBtn = e.target.closest("[data-size]");
+    if (szBtn && !szBtn.disabled && activeProductId) {
+        activeSize = szBtn.dataset.size;
+        const p = P.find((x) => x.id == activeProductId);
+        const maxStock = getMaxStock(p, activeSize);
+
+        document.querySelectorAll("[data-size]").forEach((btn) => {
+            const isSelected = btn.dataset.size === activeSize;
+            btn.classList.toggle("on", isSelected);
+            btn.setAttribute("aria-pressed", isSelected);
+        });
+
+        const err = $("pdpSizeErr");
+        if (err) err.textContent = "";
+
+        if (maxStock > 0 && pdpQty > maxStock) {
+            pdpQty = maxStock;
+            const out = $("pdpQtyVal");
+            if (out) out.textContent = pdpQty;
+        }
+
+        const availEl = $("pdpAvail");
+        if (availEl) {
+            availEl.textContent = maxStock > 0 ? `${maxStock} pcs available` : "Limited Drop";
+        }
+
+        const waBtn = $("pdpWaBtn");
+        if (waBtn && p) {
+            const waText = encodeURIComponent(
+                `Hi Haatloom, I'm interested in ${p.name} (${p.brand || "Original"}, Size ${activeSize}) — ${tk(p.price)}/pc.`
+            );
+            waBtn.href = `https://wa.me/${CFG.WHATSAPP}?text=${waText}`;
+        }
+    }
+
     const step = e.target.closest("[data-pdp-step]");
     if (step && activeProductId) {
         const p = P.find((x) => x.id == activeProductId);
-        const maxStock = p?.stock > 0 ? p.stock : 99;
+        const maxStock = activeSize ? getMaxStock(p, activeSize) : (p?.stock > 0 ? p.stock : 99);
         pdpQty = Math.min(
-            maxStock,
+            Math.max(1, maxStock),
             Math.max(1, pdpQty + Number(step.dataset.pdpStep)),
         );
         const out = $("pdpQtyVal");
@@ -163,13 +234,22 @@ document.addEventListener("click", (e) => {
 
     const ad = e.target.closest("[data-add]");
     if (ad) {
-        add(ad.dataset.add, pdpQty);
+        if (!activeSize) {
+            const err = $("pdpSizeErr");
+            if (err) err.textContent = "Please choose a size first.";
+            $("pdpSizes")?.classList.add("shake");
+            setTimeout(() => $("pdpSizes")?.classList.remove("shake"), 350);
+            return;
+        }
+        add(ad.dataset.add, activeSize, pdpQty);
         closeModal(false);
         openCart();
     }
+
     const q = e.target.closest("[data-q]");
     if (q) {
-        add(q.dataset.id, +q.dataset.q);
+        const { id, size } = parseKey(q.dataset.key);
+        add(id, size, +q.dataset.q);
         drawLines();
     }
 });
@@ -178,7 +258,9 @@ function openP(id) {
     const p = P.find((x) => x.id == id);
     if (!p) return;
 
+    const sizes = getSizes(p);
     activeProductId = id;
+    activeSize = sizes.find((s) => getMaxStock(p, s) > 0) || sizes[0];
     pdpQty = 1;
 
     if (!window.history.state || !window.history.state.pdpOpen) {
@@ -193,9 +275,19 @@ function openP(id) {
         ? `<img src="${p.image_url}" alt="${p.name}">`
         : `<div class="im-placeholder">${p.brand || p.name}</div>`;
 
+    const activeStock = getMaxStock(p, activeSize);
     const waText = encodeURIComponent(
-        `Hi Haaloom, I'm interested in ${p.name} (${p.brand || "Original"}, Size ${p.size || "-"}) — ${tk(p.price)}/pc.`,
+        `Hi Haatloom, I'm interested in ${p.name} (${p.brand || "Original"}, Size ${activeSize}) — ${tk(p.price)}/pc.`
     );
+
+    const sizeButtonsHtml = sizes
+        .map((sz) => {
+            const stockForSize = getMaxStock(p, sz);
+            const isOos = stockForSize <= 0;
+            const isOn = sz === activeSize && !isOos;
+            return `<button type="button" class="sz-btn ${isOn ? "on" : ""}" data-size="${sz}" aria-pressed="${isOn}" ${isOos ? "disabled" : ""}>${sz}</button>`;
+        })
+        .join("");
 
     $("mbox").innerHTML = `
         <div class="im">${mediaHtml}</div>
@@ -210,10 +302,21 @@ function openP(id) {
             <div class="pdp-specs">
                 <div class="pdp-spec"><span>Brand</span><strong>${p.brand || "Original"}</strong></div>
                 <div class="pdp-spec"><span>Category</span><strong>${p.category || "General"}</strong></div>
-                <div class="pdp-spec"><span>Sizes</span><strong>${p.size || "-"}</strong></div>
-                <div class="pdp-spec"><span>Availability</span><strong>${p.stock > 0 ? `${p.stock} pcs available` : "Limited Drop"}</strong></div>
+                <div class="pdp-spec"><span>Availability</span><strong id="pdpAvail">${activeStock > 0 ? `${activeStock} pcs available` : "Out of stock"}</strong></div>
+                <div class="pdp-spec"><span>Min. Bundle</span><strong>${CFG.MIN_QTY} pcs mix</strong></div>
             </div>
             <p class="pdp-desc">${p.description || "Genuine thrift-sourced branded piece inspected for quality."}</p>
+
+            <div class="pdp-size-block">
+                <div class="pdp-size-head">
+                    <label>Select Size</label>
+                    <span class="pdp-size-err" id="pdpSizeErr" role="alert"></span>
+                </div>
+                <div class="pdp-sizes" id="pdpSizes" role="group" aria-label="Available sizes">
+                    ${sizeButtonsHtml}
+                </div>
+            </div>
+
             <div class="pdp-qty-row">
                 <label for="pdpQtyVal">Quantity (pcs)</label>
                 <div class="qty">
@@ -223,8 +326,8 @@ function openP(id) {
                 </div>
             </div>
             <div class="pdp-actions">
-                <button type="button" class="big" data-add="${p.id}">Add to basket</button>
-                <a class="big wa" style="display:block;text-decoration:none;text-align:center" target="_blank" rel="noopener" href="https://wa.me/${CFG.WHATSAPP}?text=${waText}">Ask on WhatsApp</a>
+                <button type="button" class="big" data-add="${p.id}" ${activeStock <= 0 ? "disabled" : ""}>Add to basket</button>
+                <a id="pdpWaBtn" class="big wa" style="display:block;text-decoration:none;text-align:center" target="_blank" rel="noopener" href="https://wa.me/${CFG.WHATSAPP}?text=${waText}">Ask on WhatsApp</a>
             </div>
         </div>
     `;
@@ -234,22 +337,23 @@ function openP(id) {
     document.body.style.overflow = "hidden";
 }
 
-function add(id, n) {
+function add(id, size, n) {
+    const key = makeKey(id, size);
     const p = P.find((x) => x.id == id);
-    const maxStock = p?.stock > 0 ? p.stock : Infinity;
-    const next = Math.min(maxStock, Math.max(0, (cart[id] || 0) + n));
-    if (!next) delete cart[id];
-    else cart[id] = next;
+    const maxStock = p ? getMaxStock(p, size) : Infinity;
+    const next = Math.min(maxStock, Math.max(0, (cart[key] || 0) + n));
+    if (!next) delete cart[key];
+    else cart[key] = next;
     localStorage.setItem("hl_cart", JSON.stringify(cart));
     upd();
 }
 
 const qty = () => Object.values(cart).reduce((a, b) => a + b, 0),
     total = () =>
-        Object.entries(cart).reduce(
-            (s, [id, n]) => s + n * (P.find((p) => p.id == id)?.price || 0),
-            0,
-        );
+        Object.entries(cart).reduce((s, [key, n]) => {
+            const { id } = parseKey(key);
+            return s + n * (P.find((p) => p.id == id)?.price || 0);
+        }, 0);
 
 function upd() {
     $("cnt").textContent = qty();
@@ -268,10 +372,11 @@ function drawLines() {
             : `Add ${CFG.MIN_QTY - q} more piece${CFG.MIN_QTY - q > 1 ? "s" : ""} to order.`;
     $("lines").innerHTML =
         Object.entries(cart)
-            .map(([id, n]) => {
+            .map(([key, n]) => {
+                const { id, size } = parseKey(key);
                 const p = P.find((x) => x.id == id);
                 return p
-                    ? `<div class="line"><div class="t">${p.image_url ? `<img src="${p.image_url}" alt="">` : ""}</div><div style="flex:1"><b>${p.name}</b><div class="msg">${tk(p.price)} each</div></div><div class="qty"><button data-id="${id}" data-q="-1" aria-label="Remove one">−</button> ${n} <button data-id="${id}" data-q="1" aria-label="Add one">+</button></div></div>`
+                    ? `<div class="line"><div class="t">${p.image_url ? `<img src="${p.image_url}" alt="">` : ""}</div><div style="flex:1"><b>${p.name}</b><div class="msg">Size ${size} · ${tk(p.price)} each</div></div><div class="qty"><button data-key="${key}" data-q="-1" aria-label="Remove one">−</button> ${n} <button data-key="${key}" data-q="1" aria-label="Add one">+</button></div></div>`
                     : "";
             })
             .join("") || '<p class="empty">Your basket is empty.</p>';
@@ -302,9 +407,10 @@ document.addEventListener("submit", async (e) => {
     b.textContent = "Sending…";
     b.disabled = true;
     const items = Object.entries(cart)
-        .map(([id, n]) => {
+        .map(([key, n]) => {
+            const { id, size } = parseKey(key);
             const p = P.find((x) => x.id == id);
-            return `${p.name} x${n}`;
+            return `${p.name} (Size ${size}) x${n}`;
         })
         .join("; ");
     const order = {
