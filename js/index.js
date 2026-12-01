@@ -2,23 +2,44 @@
 const CFG = {
     SUPABASE_URL: "https://aolxiwzuzbyjobwxwour.supabase.co",
     SUPABASE_KEY: "sb_publishable_6JGZZZcyRC7CD6cOW8ilsg_LNTO5Oeg",
-    SHEET_URL: "https://script.google.com/macros/s/AKfycby0A4SvSiRO7Il5mEoV3njX27fJwCgGVzH6o55tZf7xNBZglZyFGaeE2LaoSgv3d9UYlw/exec",
+    SHEET_URL: "https://script.google.com/macros/s/AKfycbwWQP1JNFU3roNKg8lF3YPvtUFLVvZTAF-HBxBBI5-7No_DXkP9xIr3Wm0VUeW0lr8mqg/exec",          // Google Apps Script //
+    SHEET_VIEW_URL: "https://docs.google.com/spreadsheets/d/1utXymmQFuk1xsUhB7OqOGMDW4lNYmIZfcgDMSD0PwRI/edit?gid=0#gid=0",     // Google Sheet //
     WHATSAPP: "8801886041182",
     MIN_QTY: 5,
 };
 /* ================================ */
-const DISTRICTS = ["Gopalganj", "Narail", "Jhalokathi", "Bagerhat", "Pirojpur", "Barguna", "Madaripur", "Shariatpur", "Jashore", "Magura", "Faridpur", "Rajbari", "Other"];
+const DISTRICTS = ["Dhaka"];
 let P = [],
     cart = JSON.parse(localStorage.getItem("hl_cart") || "{}"),
     cat = "All",
     activeProductId = null,
     activeSize = null,
     pdpQty = 1,
-    closingFromPopstate = false;
+    closingFromPopstate = false,
+    toastTimer = null;
 
 const $ = (id) => document.getElementById(id),
     tk = (n) => "৳" + Number(n).toLocaleString("en-IN");
 const sb = CFG.SUPABASE_URL ? supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_KEY) : null;
+
+function showToast(message) {
+    const el = $("toast");
+    const textEl = $("toastText");
+    if (!el || !textEl) return;
+
+    textEl.textContent = message;
+    el.classList.add("on");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+        el.classList.remove("on");
+    }, 3000);
+}
+
+$("toastBasketBtn")?.addEventListener("click", () => {
+    clearTimeout(toastTimer);
+    $("toast")?.classList.remove("on");
+    openCart();
+});
 
 function getSizes(p) {
     if (!p || !p.size) return ["Standard"];
@@ -113,7 +134,9 @@ function closeModal(fromPopstate = false) {
     if (!modal.classList.contains("on")) return;
 
     modal.classList.remove("on");
+    document.body.classList.remove("modal-open");
     document.body.style.overflow = "";
+    window.lenis?.start();
     activeProductId = null;
     activeSize = null;
     pdpQty = 1;
@@ -195,16 +218,14 @@ document.addEventListener("click", (e) => {
 
     const ad = e.target.closest("[data-add]");
     if (ad) {
-        if (!activeSize) {
-            const err = $("pdpSizeErr");
-            if (err) err.textContent = "Please choose a size first.";
-            $("pdpSizes")?.classList.add("shake");
-            setTimeout(() => $("pdpSizes")?.classList.remove("shake"), 350);
-            return;
-        }
-        add(ad.dataset.add, activeSize, pdpQty);
+        const prod = P.find((x) => x.id == ad.dataset.add);
+        const fallbackSize = prod ? getSizes(prod)[0] : "Standard";
+        const chosenSize = activeSize || fallbackSize || "Standard";
+        const addedQty = pdpQty;
+
+        add(ad.dataset.add, chosenSize, addedQty);
         closeModal(false);
-        openCart();
+        showToast(`${prod ? prod.name : "Item"} · Size ${chosenSize} (${addedQty}x) added`);
     }
 
     const q = e.target.closest("[data-q]");
@@ -221,7 +242,7 @@ function openP(id) {
 
     const sizes = getSizes(p);
     activeProductId = id;
-    activeSize = sizes.find((s) => getMaxStock(p, s) > 0) || sizes[0];
+    activeSize = sizes.find((s) => getMaxStock(p, s) > 0) || sizes[0] || "Standard";
     pdpQty = 1;
 
     if (!window.history.state || !window.history.state.pdpOpen) {
@@ -287,7 +308,8 @@ function openP(id) {
 
     $("modal").classList.add("on");
     $("modal").scrollTop = 0;
-    document.body.style.overflow = "hidden";
+    document.body.classList.add("modal-open");
+    window.lenis?.stop();
 }
 
 function add(id, size, n) {
@@ -333,12 +355,20 @@ function drawLines() {
 function openCart() {
     $("drawer").classList.add("on");
     $("ov").classList.add("on");
+    document.documentElement.classList.add("cart-open");
+    document.body.classList.add("cart-open");
+    window.lenis?.stop();
     drawLines();
 }
 
 function closeCart() {
     $("drawer").classList.remove("on");
     $("ov").classList.remove("on");
+    document.documentElement.classList.remove("cart-open");
+    document.body.classList.remove("cart-open");
+    if (!$("modal").classList.contains("on")) {
+        window.lenis?.start();
+    }
 }
 
 $("openCart").onclick = openCart;
@@ -351,20 +381,39 @@ document.addEventListener("submit", async (e) => {
         b = $("sub");
     b.textContent = "Sending…";
     b.disabled = true;
-    const items = Object.entries(cart)
-        .map(([key, n]) => {
-            const { id, size } = parseKey(key);
-            const p = P.find((x) => x.id == id);
-            return `${p.name} (Size ${size}) x${n}`;
-        })
+
+    const lineEntries = Object.entries(cart).map(([key, n]) => {
+        const { id, size } = parseKey(key);
+        const p = P.find((x) => x.id == id);
+        const resolvedSize = (size || (p ? getSizes(p)[0] : "Standard") || "Standard").toUpperCase();
+        return {
+            name: p ? p.name : "Item",
+            size: resolvedSize,
+            qty: n,
+        };
+    });
+
+    const items = lineEntries
+        .map((x) => `${x.name} [Size ${x.size}] x${x.qty}`)
         .join("; ");
+
+    const sizeTotals = {};
+    for (const item of lineEntries) {
+        sizeTotals[item.size] = (sizeTotals[item.size] || 0) + item.qty;
+    }
+
+    const sizesJson = JSON.stringify(sizeTotals);
+
     const order = {
         ...f,
         items,
+        sizesJson,
+        sizeTotals,
         qty: qty(),
         total: total(),
         time: new Date().toLocaleString("en-GB"),
     };
+
     try {
         if (CFG.SHEET_URL)
             await fetch(CFG.SHEET_URL, {
@@ -373,7 +422,7 @@ document.addEventListener("submit", async (e) => {
                 headers: { "Content-Type": "text/plain" },
                 body: JSON.stringify(order),
             });
-        const wa = `https://wa.me/${CFG.WHATSAPP}?text=${encodeURIComponent(`New order from ${f.name} (${f.district})\n${items}\nTotal ${tk(order.total)}`)}`;
+        const wa = `https://wa.me/${CFG.WHATSAPP}?text=${encodeURIComponent(`New order from ${f.name} (${f.district})\n${items}\nSizes: ${sizesJson}\nTotal ${tk(order.total)}`)}`;
         const orderRef = "HL-" + Date.now().toString().slice(-4);
 
         cart = {};

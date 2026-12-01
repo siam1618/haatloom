@@ -1,7 +1,10 @@
 const CFG = {
     SUPABASE_URL: "https://aolxiwzuzbyjobwxwour.supabase.co",
     SUPABASE_KEY: "sb_publishable_6JGZZZcyRC7CD6cOW8ilsg_LNTO5Oeg",
-    SHEET_VIEW_URL: "https://script.google.com/macros/s/AKfycby0A4SvSiRO7Il5mEoV3njX27fJwCgGVzH6o55tZf7xNBZglZyFGaeE2LaoSgv3d9UYlw/exec",
+    SHEET_VIEW_URL: "https://docs.google.com/spreadsheets/d/1utXymmQFuk1xsUhB7OqOGMDW4lNYmIZfcgDMSD0PwRI/edit?gid=0#gid=0",     // Google Sheet //
+    SHEET_URL: "https://script.google.com/macros/s/AKfycbwWQP1JNFU3roNKg8lF3YPvtUFLVvZTAF-HBxBBI5-7No_DXkP9xIr3Wm0VUeW0lr8mqg/exec",          // Google Apps Script //
+    WHATSAPP: "8801716803004",
+    MIN_QTY: 5
 };
 
 const sb = supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_KEY);
@@ -287,18 +290,6 @@ $("clr").onclick = () => {
 };
 
 $("pf").onsubmit = async (e) => {
-    const row = {
-        name: $("name").value.trim(),
-        brand: $("brand").value.trim(),
-        category: normalizeCategory($("category").value),
-        size: sizes.join(", "),
-        stock: totalStock,
-        size_stocks: cleanSizeStocks,
-        price: +$("price").value,
-        mrp: +$("mrp").value || null,
-        description: $("desc").value.trim(),
-    };
-
     e.preventDefault();
     const saveBtn = $("saveBtn");
     saveBtn.disabled = true;
@@ -323,7 +314,7 @@ $("pf").onsubmit = async (e) => {
         const row = {
             name: $("name").value.trim(),
             brand: $("brand").value.trim(),
-            category: $("category").value.trim(),
+            category: normalizeCategory($("category").value),
             size: sizes.join(", "),
             stock: totalStock,
             size_stocks: cleanSizeStocks,
@@ -333,7 +324,9 @@ $("pf").onsubmit = async (e) => {
         };
         if (url) row.image_url = url;
 
-        const res = $("id").value ? await sb.from("products").update(row).eq("id", $("id").value) : await sb.from("products").insert(row);
+        const res = $("id").value
+            ? await sb.from("products").update(row).eq("id", $("id").value)
+            : await sb.from("products").insert(row);
 
         if (res.error) throw res.error;
 

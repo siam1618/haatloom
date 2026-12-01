@@ -22,6 +22,23 @@ body {
     -moz-osx-font-smoothing: grayscale;
 }
 
+html.cart-open,
+body.cart-open,
+html.modal-open,
+body.modal-open {
+    overflow: hidden !important;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    touch-action: none;
+}
+
+html.cart-open::-webkit-scrollbar,
+body.cart-open::-webkit-scrollbar,
+html.modal-open::-webkit-scrollbar,
+body.modal-open::-webkit-scrollbar {
+    display: none;
+}
+
 ::selection {
     background: var(--accent);
     color: #0d0d0d;
@@ -640,6 +657,13 @@ h2 {
     letter-spacing: -0.04em;
 }
 
+#lines {
+    display: flex;
+    flex-direction: column;
+    justify-content: start;
+    gap: 5px;
+}
+
 .line {
     display: flex;
     gap: 14px;
@@ -757,6 +781,11 @@ textarea:focus {
 /* =========================================================
 9. FULL-SCREEN TWO-SECTION PRODUCT VIEW
 ========================================================= */
+body.modal-open {
+    overflow: hidden;
+    touch-action: none;
+}
+
 .modal {
     position: fixed;
     inset: 0;
@@ -764,6 +793,8 @@ textarea:focus {
     display: none;
     background: var(--bg);
     overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
 }
 
 .modal.on {
@@ -810,10 +841,10 @@ textarea:focus {
 }
 
 .modal .box {
-    flex: 1;
+    flex: 1 0 auto;
+    min-height: 100dvh;
     width: 100%;
     max-width: none;
-    min-height: 100dvh;
     background: var(--bg);
     border: 0;
     border-radius: 0;
@@ -822,6 +853,7 @@ textarea:focus {
     grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
     animation: none;
 }
+
 
 /* Section 1: Full-bleed Image Section */
 .modal .im {
@@ -859,6 +891,7 @@ textarea:focus {
 
 /* Section 2: Details & Actions Section */
 .modal .in {
+    min-height: 0;
     padding: clamp(32px, 5vw, 72px) clamp(24px, 4vw, 56px);
     display: flex;
     flex-direction: column;
@@ -1338,6 +1371,72 @@ Order Confirmation State
 }
 
 /* =========================================================
+ADD-TO-BASKET CONFIRMATION TOAST
+========================================================= */
+.toast {
+    position: fixed;
+    left: 50%;
+    bottom: 24px;
+    z-index: 70;
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    transform: translate(-50%, 16px);
+    opacity: 0;
+    pointer-events: none;
+    background: var(--fg);
+    color: var(--bg);
+    border: 1px solid var(--border-strong);
+    border-radius: 999px;
+    padding: 8px 8px 8px 18px;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    box-shadow: 4px 4px 0 var(--accent);
+    max-width: min(94vw, 600px);
+    transition:
+        opacity 0.25s ease,
+        transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.toast.on {
+    opacity: 1;
+    transform: translate(-50%, 0);
+    pointer-events: auto;
+}
+
+.toast-text {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.toast-btn {
+    flex-shrink: 0;
+    background: var(--accent);
+    color: #0d0d0d;
+    border: 1px solid #0d0d0d;
+    border-radius: 999px;
+    padding: 6px 14px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    white-space: nowrap;
+    transition:
+        background 0.2s ease,
+        transform 0.2s ease;
+}
+
+.toast-btn:hover {
+    background: #f4f3ef;
+    transform: translateY(-1px);
+}
+
+/* =========================================================
 RESPONSIVE QUERIES
 =========================================================*/
 @media (max-width: 900px) {
@@ -1357,7 +1456,7 @@ RESPONSIVE QUERIES
         border-bottom: 1px solid var(--border);
     }
     .modal .in {
-        max-width: none;
+        max-width: none; 
         justify-content: flex-start;
     }
     .steps {
@@ -1372,7 +1471,7 @@ RESPONSIVE QUERIES
 }
 
 @media (prefers-reduced-motion: reduce) {
-    *,
+    *:not(.tag):not(.tag *):not(.marq div):not(.marq div *),
     *::before,
     *::after {
         animation-duration: 0.01s !important;
