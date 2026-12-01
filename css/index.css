@@ -781,6 +781,11 @@ textarea:focus {
 /* =========================================================
 9. FULL-SCREEN TWO-SECTION PRODUCT VIEW
 ========================================================= */
+body.modal-open {
+    overflow: hidden;
+    touch-action: none;
+}
+
 .modal {
     position: fixed;
     inset: 0;
@@ -1116,6 +1121,137 @@ textarea:focus {
     transform: translate(-2px, -3px);
     background: #25d366;
     border-color: var(--fg);
+    color: #072914;
+    box-shadow: 5px 5px 0 var(--alert);
+}
+
+
+/* =========================================================
+10. ARCHITECTURAL FOOTER
+========================================================= */
+footer {
+    padding: 72px 5vw;
+    background: #0d0d0d;
+    color: #f4f3ef;
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 32px;
+}
+
+footer .logo {
+    font-size: clamp(36px, 5vw, 56px);
+    margin-bottom: 10px;
+}
+
+footer .msg {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: rgba(244, 243, 239, 0.65);
+}
+
+#contact {
+    font-family: var(--font-mono);
+    font-size: 14px;
+    line-height: 1.7;
+    color: var(--accent);
+}
+
+/* =========================================================
+NICE HOVER
+=========================================================*/
+
+/* 3. Navigation basket button */
+.cartbtn:hover {
+    transform: translate(-2px, -2px);
+    background: var(--accent);
+    color: #0d0d0d;
+    border-color: #0d0d0d;
+    box-shadow: 4px 4px 0 var(--alert);
+}
+
+.cartbtn:hover b {
+    background: #0d0d0d;
+    color: var(--accent);
+}
+
+/* 4. Hero CTA button */
+.cta:hover {
+    transform: translate(-3px, -3px) rotate(-1deg);
+    background: #f4f3ef;
+    border-color: #f4f3ef;
+    box-shadow: 6px 6px 0 var(--alert);
+}
+
+/* 7. Filter chips */
+.chip.on,
+.chip:hover {
+    background: var(--fg);
+    color: var(--bg);
+    border-color: #0d0d0d;
+    transform: translate(-2px, -2px);
+    transition:
+        transform 0.2s ease,
+        background 0.2s ease,
+        box-shadow 0.2s ease,
+        color 0.2s ease,
+        border-color 0.2s ease;
+}
+
+.chip.on {
+    border-color: #0d0d0d;
+    background: var(--accent);
+    color: #0d0d0d;
+    box-shadow: 4px 4px 0 var(--alert);
+}
+
+.chip:hover {
+    box-shadow: 4px 4px 0 var(--alert);
+}
+
+/* 7. Product cards */
+.p:hover {
+    transform: translate(-4px, -6px);
+    border-color: var(--fg);
+    box-shadow: 6px 8px 0 var(--alert);
+}
+
+/* 8. Quantity step buttons */
+.qty button:hover {
+    transform: translate(-1px, -1px);
+    background: var(--accent);
+    color: #0d0d0d;
+    border-color: #0d0d0d;
+    box-shadow: 3px 3px 0 var(--alert);
+}
+
+/* 9. Full-screen modal top buttons */
+.nav-pill:hover {
+    transform: translate(-2px, -2px);
+    background: var(--fg);
+    color: var(--bg);
+    border-color: var(--fg);
+    box-shadow: 4px 4px 0 var(--alert);
+}
+
+.exit-btn:hover,
+#closeCart:hover {
+    transform: translate(-2px, -2px);
+    background: var(--alert);
+    border-color: #0d0d0d;
+    color: #0d0d0d;
+    box-shadow: 4px 4px 0 var(--fg);
+}
+
+/* 9. Primary & WhatsApp action buttons */
+.big.wa:hover {
+    transform: translate(-2px, -3px);
+    background: #25d366;
+    border-color: #0d0d0d;
     color: #072914;
     box-shadow: 5px 5px 0 var(--alert);
 }
