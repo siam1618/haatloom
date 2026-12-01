@@ -2,8 +2,10 @@
 const CFG = {
     SUPABASE_URL: "https://aolxiwzuzbyjobwxwour.supabase.co",
     SUPABASE_KEY: "sb_publishable_6JGZZZcyRC7CD6cOW8ilsg_LNTO5Oeg",
-    SHEET_URL: "https://script.google.com/macros/s/AKfycbwWQP1JNFU3roNKg8lF3YPvtUFLVvZTAF-HBxBBI5-7No_DXkP9xIr3Wm0VUeW0lr8mqg/exec", // Google Apps Script //
-    SHEET_VIEW_URL: "https://docs.google.com/spreadsheets/d/1utXymmQFuk1xsUhB7OqOGMDW4lNYmIZfcgDMSD0PwRI/edit?gid=0#gid=0", // Google Sheet //
+    SHEET_URL:
+        "https://script.google.com/macros/s/AKfycbwWQP1JNFU3roNKg8lF3YPvtUFLVvZTAF-HBxBBI5-7No_DXkP9xIr3Wm0VUeW0lr8mqg/exec", // Google Apps Script //
+    SHEET_VIEW_URL:
+        "https://docs.google.com/spreadsheets/d/1utXymmQFuk1xsUhB7OqOGMDW4lNYmIZfcgDMSD0PwRI/edit?gid=0#gid=0", // Google Sheet //
     WHATSAPP: "8801886041182",
     MIN_QTY: 5,
 };
@@ -20,7 +22,9 @@ let P = [],
 
 const $ = (id) => document.getElementById(id),
     tk = (n) => "৳" + Number(n).toLocaleString("en-IN");
-const sb = CFG.SUPABASE_URL ? supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_KEY) : null;
+const sb = CFG.SUPABASE_URL
+    ? supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_KEY)
+    : null;
 
 function showToast(message) {
     const el = $("toast");
@@ -43,7 +47,8 @@ $("toastBasketBtn")?.addEventListener("click", () => {
 
 function getSizes(p) {
     if (!p || !p.size) return ["Standard"];
-    if (Array.isArray(p.size)) return p.size.map((s) => String(s).trim()).filter(Boolean);
+    if (Array.isArray(p.size))
+        return p.size.map((s) => String(s).trim()).filter(Boolean);
     const list = String(p.size)
         .split(/[,/|]+/)
         .map((s) => s.trim())
@@ -53,8 +58,21 @@ function getSizes(p) {
 
 function getMaxStock(p, size) {
     if (!p) return 0;
-    if (p.size_stock && typeof p.size_stock === "object" && size in p.size_stock) {
-        return Math.max(0, Number(p.size_stock[size]) || 0);
+    let sizeMap = p.size_stocks ?? p.size_stock;
+    if (typeof sizeMap === "string") {
+        try {
+            sizeMap = JSON.parse(sizeMap);
+        } catch (_) {
+            sizeMap = null;
+        }
+    }
+    if (
+        sizeMap &&
+        typeof sizeMap === "object" &&
+        size &&
+        Object.prototype.hasOwnProperty.call(sizeMap, size)
+    ) {
+        return Math.max(0, Number(sizeMap[size]) || 0);
     }
     return p.stock > 0 ? Number(p.stock) : 0;
 }
@@ -68,7 +86,11 @@ function parseKey(key) {
 
 async function load() {
     if (sb) {
-        const { data } = await sb.from("products").select("*").eq("active", true).order("created_at", { ascending: false });
+        const { data } = await sb
+            .from("products")
+            .select("*")
+            .eq("active", true)
+            .order("created_at", { ascending: false });
         P = data || [];
     } else P = demo;
 
@@ -112,21 +134,34 @@ function syncCartWithCatalog() {
 }
 
 function img(p) {
-    return p.image_url ? `<img src="${p.image_url}" alt="${p.name}" loading="lazy">` : p.brand || p.name;
+    return p.image_url
+        ? `<img src="${p.image_url}" alt="${p.name}" loading="lazy">`
+        : p.brand || p.name;
 }
 
 function render() {
     const cats = ["All", ...new Set(P.map((p) => p.category).filter(Boolean))];
-    $("filters").innerHTML = cats.map((c) => `<button class="chip ${c == cat ? "on" : ""}" data-c="${c}">${c}</button>`).join("");
+    $("filters").innerHTML = cats
+        .map(
+            (c) =>
+                `<button class="chip ${c == cat ? "on" : ""}" data-c="${c}">${c}</button>`,
+        )
+        .join("");
     const L = P.filter((p) => cat == "All" || p.category == cat);
-    $("grid").innerHTML = L.length ? L.map((p) => `<article class="p" data-id="${p.id}" tabindex="0"><div class="im">${img(p)}</div><div class="in"><h3>${p.name}</h3><div class="meta">${p.brand || ""} · Size ${p.size || "-"}</div><div class="price">${tk(p.price)}${p.mrp ? `<s>${tk(p.mrp)}</s>` : ""}${p.stock <= 5 ? '<span class="badge">Only ' + p.stock + " left</span>" : ""}</div></div></article>`).join("") : '<p class="empty">New pieces are being photographed. Check back soon.</p>';
+    $("grid").innerHTML = L.length
+        ? L.map(
+              (p) =>
+                  `<article class="p" data-id="${p.id}" tabindex="0"><div class="im">${img(p)}</div><div class="in"><h3>${p.name}</h3><div class="meta">${p.brand || ""} · Size ${p.size || "-"}</div><div class="price">${tk(p.price)}${p.mrp ? `<s>${tk(p.mrp)}</s>` : ""}${p.stock <= 5 ? '<span class="badge">Only ' + p.stock + " left</span>" : ""}</div></div></article>`,
+          ).join("")
+        : '<p class="empty">New pieces are being photographed. Check back soon.</p>';
     const brands = [...new Set(P.map((p) => p.brand).filter(Boolean))];
     const m = (brands.length ? brands : ["Original"])
         .map((b) => b + " · 100% genuine · ")
         .join("")
         .repeat(6);
     $("mq").innerHTML = m + m;
-    $("contact").innerHTML = `Order help: <a href="https://wa.me/${CFG.WHATSAPP}">WhatsApp us</a>`;
+    $("contact").innerHTML =
+        `Order help: <a href="https://wa.me/${CFG.WHATSAPP}">WhatsApp us</a>`;
 }
 
 function closeModal(fromPopstate = false) {
@@ -178,7 +213,6 @@ document.addEventListener("click", (e) => {
     if (szBtn && !szBtn.disabled && activeProductId) {
         activeSize = szBtn.dataset.size;
         const p = P.find((x) => x.id == activeProductId);
-        const maxStock = getMaxStock(p, activeSize);
 
         document.querySelectorAll("[data-size]").forEach((btn) => {
             const isSelected = btn.dataset.size === activeSize;
@@ -189,17 +223,13 @@ document.addEventListener("click", (e) => {
         const err = $("pdpSizeErr");
         if (err) err.textContent = "";
 
-        if (maxStock > 0 && pdpQty > maxStock) {
-            pdpQty = maxStock;
-            const out = $("pdpQtyVal");
-            if (out) out.textContent = pdpQty;
-        }
-
-        updatePdpAvailability(p, activeSize);
+        syncPdpQtyControls(p, activeSize);
 
         const waBtn = $("pdpWaBtn");
         if (waBtn && p) {
-            const waText = encodeURIComponent(`Hi Haatloom, I'm interested in ${p.name} (${p.brand || "Original"}, Size ${activeSize}) — ${tk(p.price)}/pc.`);
+            const waText = encodeURIComponent(
+                `Hi Haatloom, I'm interested in ${p.name} (${p.brand || "Original"}, Size ${activeSize}) — ${tk(p.price)}/pc.`,
+            );
             waBtn.href = `https://wa.me/${CFG.WHATSAPP}?text=${waText}`;
         }
     }
@@ -211,14 +241,16 @@ document.addEventListener("click", (e) => {
         const maxStock = getMaxStock(p, selectedSize);
 
         if (maxStock > 0) {
-            pdpQty = Math.min(maxStock, Math.max(1, pdpQty + Number(step.dataset.pdpStep)));
+            pdpQty = Math.min(
+                maxStock,
+                Math.max(1, pdpQty + Number(step.dataset.pdpStep)),
+            );
         } else {
             pdpQty = 1;
         }
 
         const out = $("pdpQtyVal");
         if (out) out.textContent = pdpQty;
-        updatePdpAvailability(p, selectedSize);
     }
 
     const ad = e.target.closest("[data-add]");
@@ -230,7 +262,9 @@ document.addEventListener("click", (e) => {
 
         add(ad.dataset.add, chosenSize, addedQty);
         closeModal(false);
-        showToast(`${prod ? prod.name : "Item"} · Size ${chosenSize} (${addedQty}x) added`);
+        showToast(
+            `${prod ? prod.name : "Item"} · Size ${chosenSize} (${addedQty}x) added`,
+        );
     }
 
     const q = e.target.closest("[data-q]");
@@ -246,7 +280,31 @@ function updatePdpAvailability(p, size) {
     if (!availEl) return;
 
     const sizeStock = size ? getMaxStock(p, size) : 0;
-    availEl.textContent = sizeStock > 0 ? `${sizeStock} pcs available` : "Out of stock";
+    availEl.textContent =
+        sizeStock > 0 ? `${sizeStock} pcs available` : "Out of stock";
+}
+
+function syncPdpQtyControls(p, size) {
+    const maxStock = size ? getMaxStock(p, size) : 0;
+
+    if (maxStock <= 0) {
+        pdpQty = 1;
+    } else {
+        pdpQty = Math.min(maxStock, Math.max(1, pdpQty));
+    }
+
+    const qtyEl = $("pdpQtyVal");
+    if (qtyEl) qtyEl.textContent = pdpQty;
+
+    const decBtn = document.querySelector('[data-pdp-step="-1"]');
+    const incBtn = document.querySelector('[data-pdp-step="1"]');
+    if (decBtn) decBtn.disabled = maxStock <= 0 || pdpQty <= 1;
+    if (incBtn) incBtn.disabled = maxStock <= 0 || pdpQty >= maxStock;
+
+    const addBtn = $("mbox")?.querySelector("[data-add]");
+    if (addBtn) addBtn.disabled = maxStock <= 0;
+
+    updatePdpAvailability(p, size);
 }
 
 function openP(id) {
@@ -255,17 +313,26 @@ function openP(id) {
 
     const sizes = getSizes(p);
     activeProductId = id;
-    activeSize = sizes.find((s) => getMaxStock(p, s) > 0) || sizes[0] || "Standard";
+    activeSize =
+        sizes.find((s) => getMaxStock(p, s) > 0) || sizes[0] || "Standard";
     pdpQty = 1;
 
     if (!window.history.state || !window.history.state.pdpOpen) {
-        window.history.pushState({ pdpOpen: true, id }, "", `#product-${encodeURIComponent(id)}`);
+        window.history.pushState(
+            { pdpOpen: true, id },
+            "",
+            `#product-${encodeURIComponent(id)}`,
+        );
     }
 
-    const mediaHtml = p.image_url ? `<img src="${p.image_url}" alt="${p.name}">` : `<div class="im-placeholder">${p.brand || p.name}</div>`;
+    const mediaHtml = p.image_url
+        ? `<img src="${p.image_url}" alt="${p.name}">`
+        : `<div class="im-placeholder">${p.brand || p.name}</div>`;
 
     const activeStock = getMaxStock(p, activeSize);
-    const waText = encodeURIComponent(`Hi Haatloom, I'm interested in ${p.name} (${p.brand || "Original"}, Size ${activeSize}) — ${tk(p.price)}/pc.`);
+    const waText = encodeURIComponent(
+        `Hi Haatloom, I'm interested in ${p.name} (${p.brand || "Original"}, Size ${activeSize}) — ${tk(p.price)}/pc.`,
+    );
 
     const sizeButtonsHtml = sizes
         .map((sz) => {
@@ -323,6 +390,7 @@ function openP(id) {
     $("modal").scrollTop = 0;
     document.body.classList.add("modal-open");
     window.lenis?.stop();
+    syncPdpQtyControls(p, activeSize);
 }
 
 function add(id, size, n) {
@@ -352,17 +420,25 @@ function drawLines() {
     const q = qty(),
         pct = Math.min(100, (q / CFG.MIN_QTY) * 100);
     $("bar").style.width = pct + "%";
-    $("bar").style.background = q >= CFG.MIN_QTY ? "var(--accent)" : "var(--alert)";
-    $("barMsg").textContent = q >= CFG.MIN_QTY ? "Wholesale unlocked. Ready to order." : `Add ${CFG.MIN_QTY - q} more piece${CFG.MIN_QTY - q > 1 ? "s" : ""} to order.`;
+    $("bar").style.background =
+        q >= CFG.MIN_QTY ? "var(--accent)" : "var(--alert)";
+    $("barMsg").textContent =
+        q >= CFG.MIN_QTY
+            ? "Wholesale unlocked. Ready to order."
+            : `Add ${CFG.MIN_QTY - q} more piece${CFG.MIN_QTY - q > 1 ? "s" : ""} to order.`;
     $("lines").innerHTML =
         Object.entries(cart)
             .map(([key, n]) => {
                 const { id, size } = parseKey(key);
                 const p = P.find((x) => x.id == id);
-                return p ? `<div class="line"><div class="t">${p.image_url ? `<img src="${p.image_url}" alt="">` : ""}</div><div style="flex:1"><b>${p.name}</b><div class="msg">Size ${size} · ${tk(p.price)} each</div></div><div class="qty"><button data-key="${key}" data-q="-1" aria-label="Remove one">−</button> ${n} <button data-key="${key}" data-q="1" aria-label="Add one">+</button></div></div>` : "";
+                return p
+                    ? `<div class="line"><div class="t">${p.image_url ? `<img src="${p.image_url}" alt="">` : ""}</div><div style="flex:1"><b>${p.name}</b><div class="msg">Size ${size} · ${tk(p.price)} each</div></div><div class="qty"><button data-key="${key}" data-q="-1" aria-label="Remove one">−</button> ${n} <button data-key="${key}" data-q="1" aria-label="Add one">+</button></div></div>`
+                    : "";
             })
             .join("") || '<p class="empty">Your basket is empty.</p>';
-    $("co").innerHTML = q ? `<h3 class="basket-total" style="font-size:22px;margin-top:8px">Total ${tk(total())}</h3><form id="f"><input name="name" placeholder="Your name" required><input name="shop" placeholder="Shop name (optional)"><input name="phone" type="tel" placeholder="Phone (01XXXXXXXXX)" pattern="01[0-9]{9}" required><select name="district" required><option value="">Select district</option>${DISTRICTS.map((d) => `<option>${d}</option>`).join("")}</select><textarea name="address" rows="2" placeholder="Full address" required></textarea><button class="big" id="sub" ${q < CFG.MIN_QTY ? "disabled style='opacity:.4'" : ""}>Place order</button></form>` : "";
+    $("co").innerHTML = q
+        ? `<h3 class="basket-total" style="font-size:22px;margin-top:8px">Total ${tk(total())}</h3><form id="f"><input name="name" placeholder="Your name" required><input name="shop" placeholder="Shop name (optional)"><input name="phone" type="tel" placeholder="Phone (01XXXXXXXXX)" pattern="01[0-9]{9}" required><select name="district" required><option value="">Select district</option>${DISTRICTS.map((d) => `<option>${d}</option>`).join("")}</select><textarea name="address" rows="2" placeholder="Full address" required></textarea><button class="big" id="sub" ${q < CFG.MIN_QTY ? "disabled style='opacity:.4'" : ""}>Place order</button></form>`
+        : "";
 }
 
 function openCart() {
@@ -398,7 +474,11 @@ document.addEventListener("submit", async (e) => {
     const lineEntries = Object.entries(cart).map(([key, n]) => {
         const { id, size } = parseKey(key);
         const p = P.find((x) => x.id == id);
-        const resolvedSize = (size || (p ? getSizes(p)[0] : "Standard") || "Standard").toUpperCase();
+        const resolvedSize = (
+            size ||
+            (p ? getSizes(p)[0] : "Standard") ||
+            "Standard"
+        ).toUpperCase();
         return {
             name: p ? p.name : "Item",
             size: resolvedSize,
@@ -406,7 +486,9 @@ document.addEventListener("submit", async (e) => {
         };
     });
 
-    const items = lineEntries.map((x) => `${x.name} [Size ${x.size}] x${x.qty}`).join("; ");
+    const items = lineEntries
+        .map((x) => `${x.name} [Size ${x.size}] x${x.qty}`)
+        .join("; ");
 
     const sizeTotals = {};
     for (const item of lineEntries) {
