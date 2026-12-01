@@ -1,8 +1,7 @@
 const CFG = {
     SUPABASE_URL: "https://aolxiwzuzbyjobwxwour.supabase.co",
     SUPABASE_KEY: "sb_publishable_6JGZZZcyRC7CD6cOW8ilsg_LNTO5Oeg",
-    SHEET_VIEW_URL:
-        "https://script.google.com/macros/s/AKfycby0A4SvSiRO7Il5mEoV3njX27fJwCgGVzH6o55tZf7xNBZglZyFGaeE2LaoSgv3d9UYlw/exec",
+    SHEET_VIEW_URL: "https://script.google.com/macros/s/AKfycby0A4SvSiRO7Il5mEoV3njX27fJwCgGVzH6o55tZf7xNBZglZyFGaeE2LaoSgv3d9UYlw/exec",
 };
 
 const sb = supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_KEY);
@@ -51,11 +50,7 @@ function normalizeCategory(raw) {
         .replace(/\s+/g, " ");
     if (!clean) return "";
     // Match existing category casing if it already exists in the catalog
-    const match = cachedProducts.find(
-        (p) =>
-            p.category &&
-            p.category.trim().toLowerCase() === clean.toLowerCase(),
-    );
+    const match = cachedProducts.find((p) => p.category && p.category.trim().toLowerCase() === clean.toLowerCase());
     if (match) return match.category.trim();
     // Otherwise format cleanly as Title Case (e.g. "oxford shirts" -> "Oxford Shirts")
     return clean.replace(/\b\w/g, (ch) => ch.toUpperCase());
@@ -71,9 +66,7 @@ function syncCategorySuggestions() {
     });
 
     const options = [...seen.values()].sort((a, b) => a.localeCompare(b));
-    $("categoryList").innerHTML = options
-        .map((cat) => `<option value="${esc(cat)}"></option>`)
-        .join("");
+    $("categoryList").innerHTML = options.map((cat) => `<option value="${esc(cat)}"></option>`).join("");
 }
 
 function updateTotalStockBadge() {
@@ -161,10 +154,7 @@ $("out").onclick = async () => {
 let cachedProducts = [];
 
 async function list() {
-    const { data, error } = await sb
-        .from("products")
-        .select("*")
-        .order("created_at", { ascending: false });
+    const { data, error } = await sb.from("products").select("*").order("created_at", { ascending: false });
 
     if (error) return toast(error.message);
     cachedProducts = data || [];
@@ -172,18 +162,14 @@ async function list() {
     syncCategorySuggestions();
 
     if (!cachedProducts.length) {
-        $("list").innerHTML =
-            `<div class="empty-state">Warehouse archive is empty. Add your first garment drop above.</div>`;
+        $("list").innerHTML = `<div class="empty-state">Warehouse archive is empty. Add your first garment drop above.</div>`;
         return;
     }
 
     $("list").innerHTML = cachedProducts
         .map((p) => {
             const sizes = parseSizes(p.size);
-            const sizeStocks =
-                p.size_stocks && typeof p.size_stocks === "object"
-                    ? p.size_stocks
-                    : {};
+            const sizeStocks = p.size_stocks && typeof p.size_stocks === "object" ? p.size_stocks : {};
             const hasBreakdown = Object.keys(sizeStocks).length > 0;
 
             const pillsHtml = sizes.length
@@ -199,9 +185,7 @@ async function list() {
                 : `<span class="size-pill">One Size</span>`;
 
             const totalStock = Number(p.stock ?? 0);
-            const brandCat =
-                [p.brand, p.category].filter(Boolean).join(" // ") ||
-                "ARCHIVE DROP";
+            const brandCat = [p.brand, p.category].filter(Boolean).join(" // ") || "ARCHIVE DROP";
 
             return `
                 <article class="inv-item ${p.active ? "" : "off"}">
@@ -246,18 +230,14 @@ $("list").onclick = async (e) => {
     if (!btn) return;
 
     if (btn.dataset.edit) {
-        const p = cachedProducts.find(
-            (item) => String(item.id) === String(btn.dataset.edit),
-        );
+        const p = cachedProducts.find((item) => String(item.id) === String(btn.dataset.edit));
         if (!p) return;
 
         $("ft").textContent = `Editing: ${p.name}`;
         $("saveBtn").textContent = "Update Product";
-        ["id", "name", "brand", "category", "size", "price", "mrp"].forEach(
-            (k) => {
-                $(k).value = p[k] ?? "";
-            },
-        );
+        ["id", "name", "brand", "category", "size", "price", "mrp"].forEach((k) => {
+            $(k).value = p[k] ?? "";
+        });
         $("desc").value = p.description || "";
 
         // Populate per-size stocks (fallback gracefully if editing a legacy row)
@@ -270,10 +250,7 @@ $("list").onclick = async (e) => {
         } else if (sizes.length > 1) {
             const perSize = Math.floor(Number(p.stock || 0) / sizes.length);
             sizes.forEach((sz, idx) => {
-                stockMap[sz] =
-                    idx === 0
-                        ? Number(p.stock || 0) - perSize * (sizes.length - 1)
-                        : perSize;
+                stockMap[sz] = idx === 0 ? Number(p.stock || 0) - perSize * (sizes.length - 1) : perSize;
             });
         }
 
@@ -283,23 +260,14 @@ $("list").onclick = async (e) => {
 
     if (btn.dataset.toggle) {
         const nextState = btn.dataset.active !== "true";
-        const { error } = await sb
-            .from("products")
-            .update({ active: nextState })
-            .eq("id", btn.dataset.toggle);
+        const { error } = await sb.from("products").update({ active: nextState }).eq("id", btn.dataset.toggle);
         if (error) return toast(error.message);
         toast(nextState ? "Product published" : "Product hidden");
         list();
     }
 
-    if (
-        btn.dataset.del &&
-        confirm("Permanently delete this product from the archive?")
-    ) {
-        const { error } = await sb
-            .from("products")
-            .delete()
-            .eq("id", btn.dataset.del);
+    if (btn.dataset.del && confirm("Permanently delete this product from the archive?")) {
+        const { error } = await sb.from("products").delete().eq("id", btn.dataset.del);
         if (error) return toast(error.message);
         toast("Product deleted");
         list();
@@ -349,10 +317,7 @@ $("pf").onsubmit = async (e) => {
         const totalStock = updateTotalStockBadge();
         const cleanSizeStocks = {};
         sizes.forEach((sz) => {
-            cleanSizeStocks[sz] = Math.max(
-                0,
-                parseInt(currentSizeStocks[sz], 10) || 0,
-            );
+            cleanSizeStocks[sz] = Math.max(0, parseInt(currentSizeStocks[sz], 10) || 0);
         });
 
         const row = {
@@ -368,9 +333,7 @@ $("pf").onsubmit = async (e) => {
         };
         if (url) row.image_url = url;
 
-        const res = $("id").value
-            ? await sb.from("products").update(row).eq("id", $("id").value)
-            : await sb.from("products").insert(row);
+        const res = $("id").value ? await sb.from("products").update(row).eq("id", $("id").value) : await sb.from("products").insert(row);
 
         if (res.error) throw res.error;
 

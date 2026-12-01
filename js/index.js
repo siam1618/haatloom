@@ -2,27 +2,12 @@
 const CFG = {
     SUPABASE_URL: "https://aolxiwzuzbyjobwxwour.supabase.co",
     SUPABASE_KEY: "sb_publishable_6JGZZZcyRC7CD6cOW8ilsg_LNTO5Oeg",
-    SHEET_URL:
-        "https://script.google.com/macros/s/AKfycby0A4SvSiRO7Il5mEoV3njX27fJwCgGVzH6o55tZf7xNBZglZyFGaeE2LaoSgv3d9UYlw/exec",
+    SHEET_URL: "https://script.google.com/macros/s/AKfycby0A4SvSiRO7Il5mEoV3njX27fJwCgGVzH6o55tZf7xNBZglZyFGaeE2LaoSgv3d9UYlw/exec",
     WHATSAPP: "8801886041182",
     MIN_QTY: 5,
 };
 /* ================================ */
-const DISTRICTS = [
-    "Gopalganj",
-    "Narail",
-    "Jhalokathi",
-    "Bagerhat",
-    "Pirojpur",
-    "Barguna",
-    "Madaripur",
-    "Shariatpur",
-    "Jashore",
-    "Magura",
-    "Faridpur",
-    "Rajbari",
-    "Other",
-];
+const DISTRICTS = ["Gopalganj", "Narail", "Jhalokathi", "Bagerhat", "Pirojpur", "Barguna", "Madaripur", "Shariatpur", "Jashore", "Magura", "Faridpur", "Rajbari", "Other"];
 let P = [],
     cart = JSON.parse(localStorage.getItem("hl_cart") || "{}"),
     cat = "All",
@@ -33,9 +18,7 @@ let P = [],
 
 const $ = (id) => document.getElementById(id),
     tk = (n) => "৳" + Number(n).toLocaleString("en-IN");
-const sb = CFG.SUPABASE_URL
-    ? supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_KEY)
-    : null;
+const sb = CFG.SUPABASE_URL ? supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_KEY) : null;
 
 function getSizes(p) {
     if (!p || !p.size) return ["Standard"];
@@ -64,11 +47,7 @@ function parseKey(key) {
 
 async function load() {
     if (sb) {
-        const { data } = await sb
-            .from("products")
-            .select("*")
-            .eq("active", true)
-            .order("created_at", { ascending: false });
+        const { data } = await sb.from("products").select("*").eq("active", true).order("created_at", { ascending: false });
         P = data || [];
     } else P = demo;
 
@@ -112,34 +91,21 @@ function syncCartWithCatalog() {
 }
 
 function img(p) {
-    return p.image_url
-        ? `<img src="${p.image_url}" alt="${p.name}" loading="lazy">`
-        : p.brand || p.name;
+    return p.image_url ? `<img src="${p.image_url}" alt="${p.name}" loading="lazy">` : p.brand || p.name;
 }
 
 function render() {
     const cats = ["All", ...new Set(P.map((p) => p.category).filter(Boolean))];
-    $("filters").innerHTML = cats
-        .map(
-            (c) =>
-                `<button class="chip ${c == cat ? "on" : ""}" data-c="${c}">${c}</button>`,
-        )
-        .join("");
+    $("filters").innerHTML = cats.map((c) => `<button class="chip ${c == cat ? "on" : ""}" data-c="${c}">${c}</button>`).join("");
     const L = P.filter((p) => cat == "All" || p.category == cat);
-    $("grid").innerHTML = L.length
-        ? L.map(
-              (p) =>
-                  `<article class="p" data-id="${p.id}" tabindex="0"><div class="im">${img(p)}</div><div class="in"><h3>${p.name}</h3><div class="meta">${p.brand || ""} · Size ${p.size || "-"}</div><div class="price">${tk(p.price)}${p.mrp ? `<s>${tk(p.mrp)}</s>` : ""}${p.stock <= 5 ? '<span class="badge">Only ' + p.stock + " left</span>" : ""}</div></div></article>`,
-          ).join("")
-        : '<p class="empty">New pieces are being photographed. Check back soon.</p>';
+    $("grid").innerHTML = L.length ? L.map((p) => `<article class="p" data-id="${p.id}" tabindex="0"><div class="im">${img(p)}</div><div class="in"><h3>${p.name}</h3><div class="meta">${p.brand || ""} · Size ${p.size || "-"}</div><div class="price">${tk(p.price)}${p.mrp ? `<s>${tk(p.mrp)}</s>` : ""}${p.stock <= 5 ? '<span class="badge">Only ' + p.stock + " left</span>" : ""}</div></div></article>`).join("") : '<p class="empty">New pieces are being photographed. Check back soon.</p>';
     const brands = [...new Set(P.map((p) => p.brand).filter(Boolean))];
     const m = (brands.length ? brands : ["Original"])
         .map((b) => b + " · 100% genuine · ")
         .join("")
         .repeat(6);
     $("mq").innerHTML = m + m;
-    $("contact").innerHTML =
-        `Order help: <a href="https://wa.me/${CFG.WHATSAPP}">WhatsApp us</a>`;
+    $("contact").innerHTML = `Order help: <a href="https://wa.me/${CFG.WHATSAPP}">WhatsApp us</a>`;
 }
 
 function closeModal(fromPopstate = false) {
@@ -213,9 +179,7 @@ document.addEventListener("click", (e) => {
 
         const waBtn = $("pdpWaBtn");
         if (waBtn && p) {
-            const waText = encodeURIComponent(
-                `Hi Haatloom, I'm interested in ${p.name} (${p.brand || "Original"}, Size ${activeSize}) — ${tk(p.price)}/pc.`
-            );
+            const waText = encodeURIComponent(`Hi Haatloom, I'm interested in ${p.name} (${p.brand || "Original"}, Size ${activeSize}) — ${tk(p.price)}/pc.`);
             waBtn.href = `https://wa.me/${CFG.WHATSAPP}?text=${waText}`;
         }
     }
@@ -223,11 +187,8 @@ document.addEventListener("click", (e) => {
     const step = e.target.closest("[data-pdp-step]");
     if (step && activeProductId) {
         const p = P.find((x) => x.id == activeProductId);
-        const maxStock = activeSize ? getMaxStock(p, activeSize) : (p?.stock > 0 ? p.stock : 99);
-        pdpQty = Math.min(
-            Math.max(1, maxStock),
-            Math.max(1, pdpQty + Number(step.dataset.pdpStep)),
-        );
+        const maxStock = activeSize ? getMaxStock(p, activeSize) : p?.stock > 0 ? p.stock : 99;
+        pdpQty = Math.min(Math.max(1, maxStock), Math.max(1, pdpQty + Number(step.dataset.pdpStep)));
         const out = $("pdpQtyVal");
         if (out) out.textContent = pdpQty;
     }
@@ -264,21 +225,13 @@ function openP(id) {
     pdpQty = 1;
 
     if (!window.history.state || !window.history.state.pdpOpen) {
-        window.history.pushState(
-            { pdpOpen: true, id },
-            "",
-            `#product-${encodeURIComponent(id)}`,
-        );
+        window.history.pushState({ pdpOpen: true, id }, "", `#product-${encodeURIComponent(id)}`);
     }
 
-    const mediaHtml = p.image_url
-        ? `<img src="${p.image_url}" alt="${p.name}">`
-        : `<div class="im-placeholder">${p.brand || p.name}</div>`;
+    const mediaHtml = p.image_url ? `<img src="${p.image_url}" alt="${p.name}">` : `<div class="im-placeholder">${p.brand || p.name}</div>`;
 
     const activeStock = getMaxStock(p, activeSize);
-    const waText = encodeURIComponent(
-        `Hi Haatloom, I'm interested in ${p.name} (${p.brand || "Original"}, Size ${activeSize}) — ${tk(p.price)}/pc.`
-    );
+    const waText = encodeURIComponent(`Hi Haatloom, I'm interested in ${p.name} (${p.brand || "Original"}, Size ${activeSize}) — ${tk(p.price)}/pc.`);
 
     const sizeButtonsHtml = sizes
         .map((sz) => {
@@ -364,25 +317,17 @@ function drawLines() {
     const q = qty(),
         pct = Math.min(100, (q / CFG.MIN_QTY) * 100);
     $("bar").style.width = pct + "%";
-    $("bar").style.background =
-        q >= CFG.MIN_QTY ? "var(--accent)" : "var(--alert)";
-    $("barMsg").textContent =
-        q >= CFG.MIN_QTY
-            ? "Wholesale unlocked. Ready to order."
-            : `Add ${CFG.MIN_QTY - q} more piece${CFG.MIN_QTY - q > 1 ? "s" : ""} to order.`;
+    $("bar").style.background = q >= CFG.MIN_QTY ? "var(--accent)" : "var(--alert)";
+    $("barMsg").textContent = q >= CFG.MIN_QTY ? "Wholesale unlocked. Ready to order." : `Add ${CFG.MIN_QTY - q} more piece${CFG.MIN_QTY - q > 1 ? "s" : ""} to order.`;
     $("lines").innerHTML =
         Object.entries(cart)
             .map(([key, n]) => {
                 const { id, size } = parseKey(key);
                 const p = P.find((x) => x.id == id);
-                return p
-                    ? `<div class="line"><div class="t">${p.image_url ? `<img src="${p.image_url}" alt="">` : ""}</div><div style="flex:1"><b>${p.name}</b><div class="msg">Size ${size} · ${tk(p.price)} each</div></div><div class="qty"><button data-key="${key}" data-q="-1" aria-label="Remove one">−</button> ${n} <button data-key="${key}" data-q="1" aria-label="Add one">+</button></div></div>`
-                    : "";
+                return p ? `<div class="line"><div class="t">${p.image_url ? `<img src="${p.image_url}" alt="">` : ""}</div><div style="flex:1"><b>${p.name}</b><div class="msg">Size ${size} · ${tk(p.price)} each</div></div><div class="qty"><button data-key="${key}" data-q="-1" aria-label="Remove one">−</button> ${n} <button data-key="${key}" data-q="1" aria-label="Add one">+</button></div></div>` : "";
             })
             .join("") || '<p class="empty">Your basket is empty.</p>';
-    $("co").innerHTML = q
-        ? `<h3 class="basket-total" style="font-size:22px;margin-top:8px">Total ${tk(total())}</h3><form id="f"><input name="name" placeholder="Your name" required><input name="shop" placeholder="Shop name (optional)"><input name="phone" type="tel" placeholder="Phone (01XXXXXXXXX)" pattern="01[0-9]{9}" required><select name="district" required><option value="">Select district</option>${DISTRICTS.map((d) => `<option>${d}</option>`).join("")}</select><textarea name="address" rows="2" placeholder="Full address" required></textarea><button class="big" id="sub" ${q < CFG.MIN_QTY ? "disabled style='opacity:.4'" : ""}>Place order</button></form>`
-        : "";
+    $("co").innerHTML = q ? `<h3 class="basket-total" style="font-size:22px;margin-top:8px">Total ${tk(total())}</h3><form id="f"><input name="name" placeholder="Your name" required><input name="shop" placeholder="Shop name (optional)"><input name="phone" type="tel" placeholder="Phone (01XXXXXXXXX)" pattern="01[0-9]{9}" required><select name="district" required><option value="">Select district</option>${DISTRICTS.map((d) => `<option>${d}</option>`).join("")}</select><textarea name="address" rows="2" placeholder="Full address" required></textarea><button class="big" id="sub" ${q < CFG.MIN_QTY ? "disabled style='opacity:.4'" : ""}>Place order</button></form>` : "";
 }
 
 function openCart() {

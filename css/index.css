@@ -789,7 +789,8 @@ textarea:focus {
     z-index: 10;
 }
 
-.exit-btn, #closeCart {
+.exit-btn,
+#closeCart {
     width: 45px;
     height: 45px;
     border-radius: 999px;
@@ -1025,11 +1026,17 @@ textarea:focus {
 }
 
 @keyframes sizeShake {
-    0%, 100% { transform: translateX(0); }
-    25% { transform: translateX(-5px); }
-    75% { transform: translateX(5px); }
+    0%,
+    100% {
+        transform: translateX(0);
+    }
+    25% {
+        transform: translateX(-5px);
+    }
+    75% {
+        transform: translateX(5px);
+    }
 }
-
 
 .big {
     width: 100%;
@@ -1113,7 +1120,6 @@ footer .msg {
     color: var(--accent);
 }
 
-
 /* =========================================================
 NICE HOVER
 =========================================================*/
@@ -1191,7 +1197,8 @@ NICE HOVER
     box-shadow: 4px 4px 0 var(--alert);
 }
 
-.exit-btn:hover, #closeCart:hover {
+.exit-btn:hover,
+#closeCart:hover {
     transform: translate(-2px, -2px);
     background: var(--alert);
     border-color: #0d0d0d;
@@ -1207,7 +1214,6 @@ NICE HOVER
     color: #072914;
     box-shadow: 5px 5px 0 var(--alert);
 }
-
 
 /* =========================================================
 Order Confirmation State 
@@ -1322,15 +1328,15 @@ Order Confirmation State
     text-transform: uppercase;
     letter-spacing: 0.06em;
     cursor: pointer;
-    transition: background-color 0.2s ease, border-color 0.2s ease;
+    transition:
+        background-color 0.2s ease,
+        border-color 0.2s ease;
 }
 
 .ok-done:hover {
     background: var(--bg);
     border-color: var(--fg);
 }
-
-
 
 /* =========================================================
 RESPONSIVE QUERIES
