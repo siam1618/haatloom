@@ -940,7 +940,6 @@ body.modal-open {
     text-justify: inter-word;
 }
 
-
 .pdp-qty-row {
     display: flex;
     align-items: center;
@@ -970,7 +969,6 @@ body.modal-open {
 .pdp-actions .big.wa {
     margin-top: 0;
 }
-
 
 /* =========================================================
    SIZE SELECTOR PILLS (PDP MODAL)
@@ -1114,7 +1112,6 @@ body.modal-open {
     box-shadow: 5px 5px 0 var(--alert);
 }
 
-
 /* =========================================================
 10. ARCHITECTURAL FOOTER
 ========================================================= */
@@ -1244,7 +1241,6 @@ NICE HOVER
     color: #072914;
     box-shadow: 5px 5px 0 var(--alert);
 }
- 
 
 /* =========================================================
 Order Confirmation State 
@@ -1487,7 +1483,6 @@ RESPONSIVE QUERIES
         grid-template-columns: 1fr !important;
     }
 }
-
 
 @media (max-width: 600px) {
     .tag {

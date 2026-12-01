@@ -2,8 +2,8 @@
 const CFG = {
     SUPABASE_URL: "https://aolxiwzuzbyjobwxwour.supabase.co",
     SUPABASE_KEY: "sb_publishable_6JGZZZcyRC7CD6cOW8ilsg_LNTO5Oeg",
-    SHEET_URL: "https://script.google.com/macros/s/AKfycbwWQP1JNFU3roNKg8lF3YPvtUFLVvZTAF-HBxBBI5-7No_DXkP9xIr3Wm0VUeW0lr8mqg/exec",          // Google Apps Script //
-    SHEET_VIEW_URL: "https://docs.google.com/spreadsheets/d/1utXymmQFuk1xsUhB7OqOGMDW4lNYmIZfcgDMSD0PwRI/edit?gid=0#gid=0",     // Google Sheet //
+    SHEET_URL: "https://script.google.com/macros/s/AKfycbwWQP1JNFU3roNKg8lF3YPvtUFLVvZTAF-HBxBBI5-7No_DXkP9xIr3Wm0VUeW0lr8mqg/exec", // Google Apps Script //
+    SHEET_VIEW_URL: "https://docs.google.com/spreadsheets/d/1utXymmQFuk1xsUhB7OqOGMDW4lNYmIZfcgDMSD0PwRI/edit?gid=0#gid=0", // Google Sheet //
     WHATSAPP: "8801886041182",
     MIN_QTY: 5,
 };
@@ -195,10 +195,7 @@ document.addEventListener("click", (e) => {
             if (out) out.textContent = pdpQty;
         }
 
-        const availEl = $("pdpAvail");
-        if (availEl) {
-            availEl.textContent = maxStock > 0 ? `${maxStock} pcs available` : "Limited Drop";
-        }
+        updatePdpAvailability(p, activeSize);
 
         const waBtn = $("pdpWaBtn");
         if (waBtn && p) {
@@ -210,10 +207,18 @@ document.addEventListener("click", (e) => {
     const step = e.target.closest("[data-pdp-step]");
     if (step && activeProductId) {
         const p = P.find((x) => x.id == activeProductId);
-        const maxStock = activeSize ? getMaxStock(p, activeSize) : p?.stock > 0 ? p.stock : 99;
-        pdpQty = Math.min(Math.max(1, maxStock), Math.max(1, pdpQty + Number(step.dataset.pdpStep)));
+        const selectedSize = activeSize || (p ? getSizes(p)[0] : "Standard");
+        const maxStock = getMaxStock(p, selectedSize);
+
+        if (maxStock > 0) {
+            pdpQty = Math.min(maxStock, Math.max(1, pdpQty + Number(step.dataset.pdpStep)));
+        } else {
+            pdpQty = 1;
+        }
+
         const out = $("pdpQtyVal");
         if (out) out.textContent = pdpQty;
+        updatePdpAvailability(p, selectedSize);
     }
 
     const ad = e.target.closest("[data-add]");
@@ -235,6 +240,14 @@ document.addEventListener("click", (e) => {
         drawLines();
     }
 });
+
+function updatePdpAvailability(p, size) {
+    const availEl = $("pdpAvail");
+    if (!availEl) return;
+
+    const sizeStock = size ? getMaxStock(p, size) : 0;
+    availEl.textContent = sizeStock > 0 ? `${sizeStock} pcs available` : "Out of stock";
+}
 
 function openP(id) {
     const p = P.find((x) => x.id == id);
@@ -393,9 +406,7 @@ document.addEventListener("submit", async (e) => {
         };
     });
 
-    const items = lineEntries
-        .map((x) => `${x.name} [Size ${x.size}] x${x.qty}`)
-        .join("; ");
+    const items = lineEntries.map((x) => `${x.name} [Size ${x.size}] x${x.qty}`).join("; ");
 
     const sizeTotals = {};
     for (const item of lineEntries) {
