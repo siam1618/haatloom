@@ -200,7 +200,13 @@ nav {
 }
 
 .bottom-row {
-    grid-template-columns: 1.5fr 1fr;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+}
+
+textarea {
+    resize: vertical;
+    max-width: 100%;
+    min-height: 72px;
 }
 
 .field {
@@ -222,6 +228,7 @@ input,
 select,
 textarea {
     width: 100%;
+    max-width: 100%;
     padding: 12px 14px;
     border-radius: 12px;
     border: 1px solid var(--border-strong);
@@ -247,12 +254,14 @@ input[type="file"] {
     cursor: pointer;
 }
 
-/* Size-wise stock box */
+/* =========================================================
+   SIZE-WISE STOCK MATRIX (REFINED)
+   ========================================================= */
 .size-stock-panel {
     background: var(--surface);
-    border: 1px dashed var(--border-strong);
-    border-radius: 12px;
-    padding: 16px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--r);
+    padding: 18px;
     margin-bottom: 16px;
 }
 
@@ -260,66 +269,103 @@ input[type="file"] {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 12px;
+    gap: 12px;
+    margin-bottom: 14px;
     font-family: var(--font-mono);
-    font-size: 12px;
+    font-size: 11.5px;
+    font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.06em;
 }
 
 .size-stock-head strong {
-    background: var(--fg);
-    color: var(--bg);
-    padding: 3px 10px;
+    background: var(--accent);
+    color: #0d0d0d;
+    border: 1px solid #0d0d0d;
+    padding: 4px 12px;
     border-radius: 999px;
+    white-space: nowrap;
 }
 
 .size-stock-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
-    gap: 10px;
+    grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+    gap: 12px;
 }
 
 .size-stock-grid .hint {
     grid-column: 1 / -1;
     font-family: var(--font-mono);
     font-size: 12px;
-    opacity: 0.6;
+    opacity: 0.65;
 }
 
 .sz-box {
-    display: flex;
-    align-items: center;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: stretch;
     background: var(--bg);
     border: 1px solid var(--border-strong);
-    border-radius: 10px;
+    border-radius: 12px;
     overflow: hidden;
+    transition:
+        border-color 0.18s ease,
+        box-shadow 0.18s ease,
+        transform 0.18s ease;
+}
+
+.sz-box:hover {
+    border-color: #0d0d0d;
+    transform: translate(-1px, -1px);
+    box-shadow: 3px 3px 0 var(--alert);
+}
+
+.sz-box:focus-within {
+    border-color: #0d0d0d;
+    box-shadow: 3px 3px 0 var(--alert);
 }
 
 .sz-box label {
-    padding: 10px 12px;
+    display: grid;
+    place-items: center;
+    padding: 0 14px;
+    min-width: 48px;
     background: var(--fg);
     color: var(--bg);
     font-family: var(--font-mono);
-    font-size: 12.5px;
+    font-size: 13px;
     font-weight: 700;
-    min-width: 44px;
-    text-align: center;
+    letter-spacing: 0.04em;
+    border-right: 1px solid var(--border-strong);
+    user-select: none;
 }
 
 .sz-box input {
+    width: 100%;
+    min-width: 0;
     border: 0;
     border-radius: 0;
     background: transparent;
-    padding: 10px;
+    color: var(--fg);
+    padding: 11px 12px;
     font-family: var(--font-mono);
+    font-size: 15px;
     font-weight: 700;
     text-align: right;
+    -moz-appearance: textfield;
+}
+
+.sz-box input::-webkit-outer-spin-button,
+.sz-box input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
 }
 
 .sz-box input:focus {
+    outline: none;
     box-shadow: none;
 }
+
 
 .form-actions {
     display: flex;
@@ -558,6 +604,16 @@ input[type="file"] {
     opacity: 0.7;
 }
 
+
+input:focus,
+select:focus,
+textarea:focus {
+    outline: none;
+    background: var(--bg);
+    border-color: #0d0d0d;
+    box-shadow: 3px 3px 0 var(--alert);
+}
+
 /* =========================================================
    TOAST NOTIFICATION
    ========================================================= */
@@ -579,6 +635,7 @@ input[type="file"] {
     letter-spacing: 0.05em;
     display: none;
 }
+
 
 @media (max-width: 820px) {
     .inv-item {
