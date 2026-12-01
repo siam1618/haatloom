@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width,initial-scale=1" />
+        <meta name="robots" content="noindex,nofollow" />
+        <title>haatloom // admin archive</title>
+        <link rel="stylesheet" href="css/root.css" />
+        <link rel="stylesheet" href="css/admin.css" />
+
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Space+Mono:wght@400;700&family=Unbounded:wght@700;900&display=swap" rel="stylesheet" />
+    </head>
+    <body>
+        <!-- LOGIN GATE -->
+        <div class="login-wrap" id="login">
+            <div class="card login-card">
+                <span class="eyebrow">ARCHIVE ACCESS // RESTRICTED</span>
+                <div class="logo">haatloom<i>.</i></div>
+                <p class="sub">Authorized wholesale partners only.</p>
+                <form id="lf">
+                    <label class="field">
+                        <span>Partner Email</span>
+                        <input id="em" type="email" placeholder="partner@haatloom.com" required />
+                    </label>
+                    <label class="field">
+                        <span>Passkey</span>
+                        <input id="pw" type="password" placeholder="••••••••" required />
+                    </label>
+                    <button class="btn accent full" type="submit">Authenticate ↘</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- ADMIN WORKSPACE -->
+        <div id="app" hidden>
+            <nav>
+                <a href="index.html" class="logo">haatloom <span class="nav-tag">ADMIN</span></a>
+                <div class="nav-actions">
+                    <a id="sheet" target="_blank" rel="noopener">
+                        <button class="btn accent" type="button">Orders Sheet ↗</button>
+                    </a>
+                    <button class="btn ghost" id="out" type="button">Sign Out</button>
+                </div>
+            </nav>
+
+            <main class="wrap">
+                <!-- EDITOR CARD -->
+                <section class="card">
+                    <div class="card-head">
+                        <div>
+                            <span class="eyebrow">CATALOG EDITOR</span>
+                            <h2 id="ft">Add New Drop</h2>
+                        </div>
+                        <button type="button" class="btn ghost sm" id="clr">Reset Form</button>
+                    </div>
+
+                    <form id="pf">
+                        <input type="hidden" id="id" />
+
+                        <div class="row">
+                            <label class="field">
+                                <span>Product Title *</span>
+                                <input id="name" placeholder="e.g. Zara Oxford Shirt" required />
+                            </label>
+                            <label class="field">
+                                <span>Brand</span>
+                                <input id="brand" placeholder="e.g. Zara" />
+                            </label>
+                            <label class="field">
+                                <span>Category</span>
+                                <input id="category" list="categoryList" placeholder="e.g. Shirts" autocomplete="off" />
+                                <datalist id="categoryList"></datalist>
+                            </label>
+                        </div>
+
+                        <div class="row">
+                            <label class="field">
+                                <span>Wholesale Price (৳) *</span>
+                                <input id="price" type="number" min="0" placeholder="450" required />
+                            </label>
+                            <label class="field">
+                                <span>Original Retail MRP (৳)</span>
+                                <input id="mrp" type="number" min="0" placeholder="1890" />
+                            </label>
+                            <label class="field">
+                                <span>Available Sizes *</span>
+                                <input id="size" placeholder="S, M, L, XL" required />
+                            </label>
+                        </div>
+
+                        <!-- DYNAMIC PER-SIZE STOCK MATRIX -->
+                        <div class="size-stock-panel" id="sizeStockPanel">
+                            <div class="size-stock-head">
+                                <span>Size-Wise Inventory Allocation</span>
+                                <strong id="totalStockBadge">0 pcs</strong>
+                            </div>
+                            <div class="size-stock-grid" id="sizeStockGrid">
+                                <p class="hint">Enter sizes above (e.g. S, M, L) to assign stock quantities per size.</p>
+                            </div>
+                        </div>
+
+                        <div class="row bottom-row">
+                            <label class="field">
+                                <span>Garment Specs &amp; Description</span>
+                                <textarea id="desc" rows="2" placeholder="100% Cotton, export surplus, original labels intact..."></textarea>
+                            </label>
+                            <label class="field file-field">
+                                <span>Product Photo</span>
+                                <input id="file" type="file" accept="image/*" />
+                            </label>
+                        </div>
+
+                        <div class="form-actions">
+                            <button class="btn accent" type="submit" id="saveBtn">Publish to Archive</button>
+                        </div>
+                    </form>
+                </section>
+
+                <!-- INVENTORY LIST CARD -->
+                <section class="card">
+                    <div class="card-head">
+                        <div>
+                            <span class="eyebrow">LIVE WAREHOUSE LEDGER</span>
+                            <h2>Inventory <span class="count-pill" id="invCount">0</span></h2>
+                        </div>
+                    </div>
+                    <div id="list" class="inv-list"></div>
+                </section>
+            </main>
+        </div>
+
+        <div id="toast"></div>
+
+        <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+        <script src="js/admin.js"></script>
+    </body>
+</html>
