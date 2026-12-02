@@ -457,9 +457,7 @@ h2 {
     display: flex;
     flex-wrap: wrap;
     gap: 10px;
-    margin: 36px 0 40px;
-    padding-bottom: 24px;
-    border-bottom: 1px solid var(--border);
+    margin-block: 24px;
 }
 
 .chip {
@@ -488,6 +486,9 @@ h2 {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(222px, 1fr));
     gap: 15px;
+    margin-top: 24px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
 }
 
 /* Product Card (.p) */
