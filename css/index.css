@@ -170,7 +170,7 @@ nav {
 }
 
 .hero::before {
-    content: "ARCHIVE // WHOLESALE DROP — BD";
+    content: "CURATED DROPs // HAATLOOM";
     font-family: var(--font-mono);
     font-size: 12px;
     letter-spacing: 0.16em;
@@ -382,14 +382,18 @@ h2 {
 }
 
 .steps {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    display: flex;
+    flex-wrap: wrap;
     gap: 0;
     margin-top: 48px;
     border: 1px solid var(--border-strong);
     border-radius: var(--r);
     overflow: hidden;
     background: var(--border);
+}
+
+.steps > * {
+    flex: 1 1 350px;
 }
 
 .steps div {
@@ -406,7 +410,7 @@ h2 {
 }
 
 .steps div::before {
-    content: "0" counter(step-counter) " // TAP";
+    content: "0" counter(step-counter) " // STEP";
     font-family: var(--font-mono);
     font-size: 12px;
     font-weight: 700;
@@ -442,11 +446,11 @@ h2 {
 7. FILTER CHIPS & ARCHIVE CATALOG GRID
 ========================================================= */
 #shop > .msg {
-    font-family: var(--font-mono);
-    font-size: 15px;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
+    font-family: var(--font-sans);
+    font-size: 15.5px;
     color: var(--fg);
+    letter-spacing: 0.06em;
+    line-height: 1.55;
 }
 
 .filters {
@@ -1480,9 +1484,6 @@ RESPONSIVE QUERIES
     .big {
         padding: 13px 18px;
         margin-top: 0;
-    }
-    .steps {
-        grid-template-columns: 1fr !important;
     }
 }
 
