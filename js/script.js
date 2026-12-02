@@ -184,11 +184,19 @@ function render() {
 
     if ($("mq")) {
         const brands = [...new Set(P.map((p) => p.brand).filter(Boolean))];
-        const m = (brands.length ? brands : ["Curated"])
-            .map((b) => b + " · Curated drop · ")
+        const chunk = (brands.length ? brands : ["Curated"])
+            .map((b) => b + "&nbsp;&nbsp;&nbsp;//&nbsp;&nbsp;&nbsp;")
             .join("")
-            .repeat(6);
-        $("mq").innerHTML = m + m;
+            .repeat(3);
+
+        $("mq").innerHTML = `<span class="mq-half">${chunk}</span><span class="mq-half">${chunk}</span>`;
+
+        const halfWidth = $("mq").querySelector(".mq-half")?.getBoundingClientRect().width || 0;
+        if (halfWidth > 0) {
+            const pxPerSecond = 45; // Adjust speed here (higher = faster, lower = slower)
+            const duration = halfWidth / pxPerSecond;
+            $("mq").style.animationDuration = `${duration.toFixed(2)}s`;
+        }
     }
 
     $("contact").innerHTML = `Order help: <a href="https://wa.me/${CFG.WHATSAPP}">WhatsApp us</a>`;

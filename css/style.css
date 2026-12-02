@@ -357,7 +357,12 @@ nav {
 
 .marq div {
     display: inline-block;
+    will-change: transform;
     animation: mq 67s linear infinite;
+}
+
+.marq .mq-half {
+    display: inline-block;
 }
 
 @keyframes mq {
