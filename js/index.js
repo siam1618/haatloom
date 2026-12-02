@@ -146,6 +146,17 @@ function img(p) {
 function render() {
     const isCatalog = Boolean($("search"));
 
+    const catSelect = $("catSelect");
+    if (catSelect) {
+        const cats = ["All", ...new Set(P.map((p) => p.category).filter(Boolean))];
+        catSelect.innerHTML = cats
+            .map(
+                (c) =>
+                    `<option value="${c}" ${c === cat ? "selected" : ""}>${c === "All" ? "Category: All" : c}</option>`,
+            )
+            .join("");
+    }
+
     if ($("filters")) {
         const cats = ["All", ...new Set(P.map((p) => p.category).filter(Boolean))];
         $("filters").innerHTML = cats
@@ -158,16 +169,47 @@ function render() {
 
     let L = P;
     if (isCatalog) {
-        const q = searchQuery.trim().toLowerCase();
-        L = P.filter((p) => {
+        const terms = searchQuery
+            .trim()
+            .toLowerCase()
+            .split(/\s+/)
+            .filter(Boolean);
+
+        const scored = P.map((p) => {
             const matchCat = cat == "All" || p.category == cat;
-            const matchSearch =
-                !q ||
-                [p.name, p.brand, p.category]
-                    .filter(Boolean)
-                    .some((v) => String(v).toLowerCase().includes(q));
-            return matchCat && matchSearch;
-        });
+            if (!matchCat) return null;
+            if (!terms.length) return { p, score: 0 };
+
+            const name = String(p.name || "").toLowerCase();
+            const brand = String(p.brand || "").toLowerCase();
+            const category = String(p.category || "").toLowerCase();
+            const extra = [
+                p.material,
+                p.description,
+                Array.isArray(p.size) ? p.size.join(" ") : p.size,
+                Array.isArray(p.tags) ? p.tags.join(" ") : p.tags,
+            ]
+                .filter(Boolean)
+                .join(" ")
+                .toLowerCase();
+            const fullText = `${name} ${brand} ${category} ${extra}`;
+
+            let score = 0;
+            for (const t of terms) {
+                if (!fullText.includes(t)) return null;
+                if (name.startsWith(t) || brand.startsWith(t)) score += 4;
+                else if (name.includes(t) || brand.includes(t)) score += 3;
+                else if (category.includes(t)) score += 2;
+                else score += 1;
+            }
+
+            return { p, score };
+        }).filter(Boolean);
+
+        if (terms.length) {
+            scored.sort((a, b) => b.score - a.score);
+        }
+        L = scored.map((item) => item.p);
     } else {
         const trending = P.filter((p) => p.trending);
         L = (trending.length ? trending : P).slice(0, 6);
@@ -193,10 +235,31 @@ function render() {
         `Order help: <a href="https://wa.me/${CFG.WHATSAPP}">WhatsApp us</a>`;
 }
 
-$("search")?.addEventListener("input", (e) => {
+
+const searchInput = $("search");
+const clearBtn = $("clearSearch");
+
+searchInput?.addEventListener("input", (e) => {
     searchQuery = e.target.value;
+    if (clearBtn) clearBtn.hidden = !searchQuery.trim();
     render();
 });
+
+clearBtn?.addEventListener("click", () => {
+    searchQuery = "";
+    if (searchInput) {
+        searchInput.value = "";
+        searchInput.focus();
+    }
+    clearBtn.hidden = true;
+    render();
+});
+
+$("catSelect")?.addEventListener("change", (e) => {
+    cat = e.target.value;
+    render();
+});
+
 
 
 function closeModal(fromPopstate = false) {

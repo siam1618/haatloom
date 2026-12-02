@@ -15,17 +15,29 @@
     <body>
         <nav>
             <a class="logo" href="index.html">haat<i>loom</i></a>
-            <div style="display:flex;align-items:center;gap:12px">
+            <div style="display: flex; align-items: center; gap: 12px">
                 <button class="cartbtn" id="openCart" aria-label="Open order basket">Basket<b id="cnt">0</b></button>
             </div>
         </nav>
 
-        <section id="shop" style="padding-top:48px">
+        <section id="shop" style="padding-top: 48px">
             <h2>Browse all pieces.</h2>
-            <div class="shop-tools">
-                <input type="search" id="search" placeholder="Search shirts, tees, brands..." aria-label="Search products" />
+            <div class="catalog-bar">
+                <div class="search-wrap">
+                    <svg class="search-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                    <input type="search" id="search" placeholder="Search pieces, brands, styles..." aria-label="Search products" autocomplete="off" />
+                    <button type="button" id="clearSearch" class="search-clear" aria-label="Clear search" hidden>✕</button>
+                </div>
+
+                <div class="select-wrap">
+                    <select id="catSelect" aria-label="Filter by category">
+                        <option value="All">Category: All</option>
+                    </select>
+                </div>
             </div>
-            <div class="filters" id="filters"></div>
             <div class="grid" id="grid"></div>
         </section>
 
@@ -39,8 +51,8 @@
 
         <div class="overlay" id="ov"></div>
         <aside class="drawer" id="drawer" aria-label="Order basket">
-            <div style="display:flex;justify-content:space-between;align-items:center">
-                <h3 style="font-size:30px">Your basket</h3>
+            <div style="display: flex; justify-content: space-between; align-items: center">
+                <h3 style="font-size: 30px">Your basket</h3>
                 <button id="closeCart">✕</button>
             </div>
             <div id="lines"></div>

@@ -7,13 +7,14 @@ const CFG = {
     SHEET_VIEW_URL:
         "https://docs.google.com/spreadsheets/d/1utXymmQFuk1xsUhB7OqOGMDW4lNYmIZfcgDMSD0PwRI/edit?gid=0#gid=0", // Google Sheet //
     WHATSAPP: "8801886041182",
-    MIN_QTY: 5,
+    MIN_QTY: 1,
 };
 /* ================================ */
 const DISTRICTS = ["Dhaka"];
 let P = [],
     cart = JSON.parse(localStorage.getItem("hl_cart") || "{}"),
     cat = "All",
+    searchQuery = "",
     activeProductId = null,
     activeSize = null,
     pdpQty = 1,
@@ -143,29 +144,123 @@ function img(p) {
 }
 
 function render() {
-    const cats = ["All", ...new Set(P.map((p) => p.category).filter(Boolean))];
-    $("filters").innerHTML = cats
-        .map(
-            (c) =>
-                `<button class="chip ${c == cat ? "on" : ""}" data-c="${c}">${c}</button>`,
-        )
-        .join("");
-    const L = P.filter((p) => cat == "All" || p.category == cat);
+    const isCatalog = Boolean($("search"));
+
+    const catSelect = $("catSelect");
+    if (catSelect) {
+        const cats = ["All", ...new Set(P.map((p) => p.category).filter(Boolean))];
+        catSelect.innerHTML = cats
+            .map(
+                (c) =>
+                    `<option value="${c}" ${c === cat ? "selected" : ""}>${c === "All" ? "Category: All" : c}</option>`,
+            )
+            .join("");
+    }
+
+    if ($("filters")) {
+        const cats = ["All", ...new Set(P.map((p) => p.category).filter(Boolean))];
+        $("filters").innerHTML = cats
+            .map(
+                (c) =>
+                    `<button class="chip ${c == cat ? "on" : ""}" data-c="${c}">${c}</button>`,
+            )
+            .join("");
+    }
+
+    let L = P;
+    if (isCatalog) {
+        const terms = searchQuery
+            .trim()
+            .toLowerCase()
+            .split(/\s+/)
+            .filter(Boolean);
+
+        const scored = P.map((p) => {
+            const matchCat = cat == "All" || p.category == cat;
+            if (!matchCat) return null;
+            if (!terms.length) return { p, score: 0 };
+
+            const name = String(p.name || "").toLowerCase();
+            const brand = String(p.brand || "").toLowerCase();
+            const category = String(p.category || "").toLowerCase();
+            const extra = [
+                p.material,
+                p.description,
+                Array.isArray(p.size) ? p.size.join(" ") : p.size,
+                Array.isArray(p.tags) ? p.tags.join(" ") : p.tags,
+            ]
+                .filter(Boolean)
+                .join(" ")
+                .toLowerCase();
+            const fullText = `${name} ${brand} ${category} ${extra}`;
+
+            let score = 0;
+            for (const t of terms) {
+                if (!fullText.includes(t)) return null;
+                if (name.startsWith(t) || brand.startsWith(t)) score += 4;
+                else if (name.includes(t) || brand.includes(t)) score += 3;
+                else if (category.includes(t)) score += 2;
+                else score += 1;
+            }
+
+            return { p, score };
+        }).filter(Boolean);
+
+        if (terms.length) {
+            scored.sort((a, b) => b.score - a.score);
+        }
+        L = scored.map((item) => item.p);
+    } else {
+        const trending = P.filter((p) => p.trending);
+        L = (trending.length ? trending : P).slice(0, 6);
+    }
+
     $("grid").innerHTML = L.length
         ? L.map(
               (p) =>
                   `<article class="p" data-id="${p.id}" tabindex="0"><div class="im">${img(p)}</div><div class="in"><h3>${p.name}</h3><div class="meta">${p.brand || ""} · Size ${p.size || "-"}</div><div class="price">${tk(p.price)}${p.mrp ? `<s>${tk(p.mrp)}</s>` : ""}${p.stock <= 5 ? '<span class="badge">Only ' + p.stock + " left</span>" : ""}</div></div></article>`,
           ).join("")
-        : '<p class="empty">New pieces are being photographed. Check back soon.</p>';
-    const brands = [...new Set(P.map((p) => p.brand).filter(Boolean))];
-    const m = (brands.length ? brands : ["Original"])
-        .map((b) => b + " · 100% genuine · ")
-        .join("")
-        .repeat(6);
-    $("mq").innerHTML = m + m;
+        : '<p class="empty">No matching pieces found.</p>';
+
+    if ($("mq")) {
+        const brands = [...new Set(P.map((p) => p.brand).filter(Boolean))];
+        const m = (brands.length ? brands : ["Curated"])
+            .map((b) => b + " · Curated drop · ")
+            .join("")
+            .repeat(6);
+        $("mq").innerHTML = m + m;
+    }
+
     $("contact").innerHTML =
         `Order help: <a href="https://wa.me/${CFG.WHATSAPP}">WhatsApp us</a>`;
 }
+
+
+const searchInput = $("search");
+const clearBtn = $("clearSearch");
+
+searchInput?.addEventListener("input", (e) => {
+    searchQuery = e.target.value;
+    if (clearBtn) clearBtn.hidden = !searchQuery.trim();
+    render();
+});
+
+clearBtn?.addEventListener("click", () => {
+    searchQuery = "";
+    if (searchInput) {
+        searchInput.value = "";
+        searchInput.focus();
+    }
+    clearBtn.hidden = true;
+    render();
+});
+
+$("catSelect")?.addEventListener("change", (e) => {
+    cat = e.target.value;
+    render();
+});
+
+
 
 function closeModal(fromPopstate = false) {
     const modal = $("modal");
@@ -320,7 +415,7 @@ function openP(id) {
 
     const activeStock = getMaxStock(p, activeSize);
     const waText = encodeURIComponent(
-        `Hi Haatloom, I'm interested in ${p.name} (${p.brand || "Original"}, Size ${activeSize}) — ${tk(p.price)}/pc.`,
+        `Hi Haatloom, I want to check availability for ${p.name} (${p.brand || "Curated"}, Size ${activeSize}) — ${tk(p.price)}/pc.`,
     );
 
     const sizeButtonsHtml = sizes
@@ -343,11 +438,12 @@ function openP(id) {
                 ${p.stock > 0 && p.stock <= 5 ? `<span class="badge">Only ${p.stock} left</span>` : ""}
             </div>
             <div class="pdp-specs">
-                <div class="pdp-spec"><span>Brand</span><strong>${p.brand || "Original"}</strong></div>
+                <div class="pdp-spec"><span>Brand</span><strong>${p.brand || "Curated"}</strong></div>
                 <div class="pdp-spec"><span>Category</span><strong>${p.category || "General"}</strong></div>
                 <div class="pdp-spec"><span>Availability</span><strong id="pdpAvail">${activeStock > 0 ? `${activeStock} pcs available` : "Out of stock"}</strong></div>
-                <div class="pdp-spec"><span>Min. Bundle</span><strong>${CFG.MIN_QTY} pcs mix</strong></div>
+                                <div class="pdp-spec"><span>Material</span><strong>${p.material || "Quality Checked"}</strong></div>
             </div>
+
             <p class="pdp-desc">${p.description || "Genuine thrift-sourced branded piece inspected for quality."}</p>
 
             <div class="pdp-size-block">
@@ -406,15 +502,7 @@ function upd() {
 
 function drawLines() {
     upd();
-    const q = qty(),
-        pct = Math.min(100, (q / CFG.MIN_QTY) * 100);
-    $("bar").style.width = pct + "%";
-    $("bar").style.background =
-        q >= CFG.MIN_QTY ? "var(--accent)" : "var(--alert)";
-    $("barMsg").textContent =
-        q >= CFG.MIN_QTY
-            ? "Wholesale unlocked. Ready to order."
-            : `Add ${CFG.MIN_QTY - q} more piece${CFG.MIN_QTY - q > 1 ? "s" : ""} to order.`;
+    const q = qty();
     $("lines").innerHTML =
         Object.entries(cart)
             .map(([key, n]) => {
@@ -511,9 +599,6 @@ document.addEventListener("submit", async (e) => {
         localStorage.removeItem("hl_cart");
         upd();
         $("lines").innerHTML = "";
-        $("barMsg").textContent = "";
-        $("bar").style.width = "0";
-
         $("co").innerHTML = `
     <div class="ok-card">
         <div class="ok-head">
@@ -530,7 +615,7 @@ document.addEventListener("submit", async (e) => {
 
         <div class="ok-summary">
             <div class="ok-row">
-                <span>Bundle</span>
+                <span>Quantity</span>
                 <strong>${order.qty} pcs</strong>
             </div>
             <div class="ok-row">
