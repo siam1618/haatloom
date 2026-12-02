@@ -505,7 +505,7 @@ h2 {
 
 .search-wrap input:focus {
     background: var(--bg);
-    border-color: #0d0d0d;
+    border-color: var(--fg);
     transform: translate(-2px, -2px);
     box-shadow: 4px 4px 0 var(--alert);
 }
@@ -557,10 +557,9 @@ h2 {
     border: 1px solid var(--border-strong);
     background: var(--surface);
     color: var(--fg);
-    font-family: var(--font-mono);
+    font-family: var(--font-sans);
     font-size: 13px;
     font-weight: 700;
-    text-transform: uppercase;
     letter-spacing: 0.05em;
     cursor: pointer;
     transition:
@@ -573,16 +572,11 @@ h2 {
 
 .select-wrap select:hover,
 .select-wrap select:focus {
-    background: var(--accent);
-    color: #0d0d0d;
-    border-color: #0d0d0d;
+    background: var(--bg);
+    color: var(--fg);
+    border-color: var(--fg);
     transform: translate(-2px, -2px);
     box-shadow: 4px 4px 0 var(--alert);
-}
-
-.select-wrap:hover::after,
-.select-wrap:focus-within::after {
-    color: #0d0d0d;
 }
 
 @media (max-width: 640px) {
@@ -595,7 +589,6 @@ h2 {
         width: 100%;
     }
 }
-
 
 .grid {
     display: grid;
