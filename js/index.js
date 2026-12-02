@@ -66,15 +66,18 @@ function getMaxStock(p, size) {
             sizeMap = null;
         }
     }
-    if (
-        sizeMap &&
-        typeof sizeMap === "object" &&
-        size &&
-        Object.prototype.hasOwnProperty.call(sizeMap, size)
-    ) {
-        return Math.max(0, Number(sizeMap[size]) || 0);
+
+    if (sizeMap && typeof sizeMap === "object" && size) {
+        const target = String(size).trim().toLowerCase();
+        const matchedKey = Object.keys(sizeMap).find(
+            (k) => String(k).trim().toLowerCase() === target,
+        );
+        if (matchedKey !== undefined) {
+            return Math.max(0, Number(sizeMap[matchedKey]) || 0);
+        }
     }
-    return p.stock > 0 ? Number(p.stock) : 0;
+
+    return Math.max(0, Number(p.stock) || 0);
 }
 
 const makeKey = (id, size) => `${id}__${size || "Standard"}`;
@@ -223,7 +226,7 @@ document.addEventListener("click", (e) => {
         const err = $("pdpSizeErr");
         if (err) err.textContent = "";
 
-        syncPdpQtyControls(p, activeSize);
+        setPdpQty(pdpQty, p, activeSize);
 
         const waBtn = $("pdpWaBtn");
         if (waBtn && p) {
@@ -236,21 +239,10 @@ document.addEventListener("click", (e) => {
 
     const step = e.target.closest("[data-pdp-step]");
     if (step && activeProductId) {
-        const p = P.find((x) => x.id == activeProductId);
+        const p = P.find((x) => String(x.id) === String(activeProductId));
         const selectedSize = activeSize || (p ? getSizes(p)[0] : "Standard");
-        const maxStock = getMaxStock(p, selectedSize);
-
-        if (maxStock > 0) {
-            pdpQty = Math.min(
-                maxStock,
-                Math.max(1, pdpQty + Number(step.dataset.pdpStep)),
-            );
-        } else {
-            pdpQty = 1;
-        }
-
-        const out = $("pdpQtyVal");
-        if (out) out.textContent = pdpQty;
+        const delta = Number(step.dataset.pdpStep) || 0;
+        setPdpQty(pdpQty + delta, p, selectedSize);
     }
 
     const ad = e.target.closest("[data-add]");
@@ -284,25 +276,22 @@ function updatePdpAvailability(p, size) {
         sizeStock > 0 ? `${sizeStock} pcs available` : "Out of stock";
 }
 
-function syncPdpQtyControls(p, size) {
-    const maxStock = size ? getMaxStock(p, size) : 0;
+function setPdpQty(nextQty, p, size) {
+    const maxStock = getMaxStock(p, size);
 
     if (maxStock <= 0) {
         pdpQty = 1;
     } else {
-        pdpQty = Math.min(maxStock, Math.max(1, pdpQty));
+        pdpQty = Math.min(maxStock, Math.max(1, Number(nextQty) || 1));
     }
 
-    const qtyEl = $("pdpQtyVal");
-    if (qtyEl) qtyEl.textContent = pdpQty;
+    const out = $("pdpQtyVal");
+    if (out) out.textContent = String(pdpQty);
 
     const decBtn = document.querySelector('[data-pdp-step="-1"]');
     const incBtn = document.querySelector('[data-pdp-step="1"]');
     if (decBtn) decBtn.disabled = maxStock <= 0 || pdpQty <= 1;
     if (incBtn) incBtn.disabled = maxStock <= 0 || pdpQty >= maxStock;
-
-    const addBtn = $("mbox")?.querySelector("[data-add]");
-    if (addBtn) addBtn.disabled = maxStock <= 0;
 
     updatePdpAvailability(p, size);
 }
@@ -390,7 +379,7 @@ function openP(id) {
     $("modal").scrollTop = 0;
     document.body.classList.add("modal-open");
     window.lenis?.stop();
-    syncPdpQtyControls(p, activeSize);
+    setPdpQty(1, p, activeSize);
 }
 
 function add(id, size, n) {
