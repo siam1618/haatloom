@@ -245,7 +245,7 @@ nav {
     text-decoration: none;
     padding: 20px 34px;
     border-radius: 999px;
-    border: 1px solid var(--accent);
+    border: 1px solid #0d0d0d;
     transition:
         transform 0.2s cubic-bezier(0.16, 1, 0.25, 1),
         box-shadow 0.2s ease,
@@ -1155,7 +1155,6 @@ NICE HOVER
 .cta:hover {
     transform: translate(-3px, -3px) rotate(-1deg);
     background: #f4f3ef;
-    border-color: #f4f3ef;
     box-shadow: 6px 6px 0 var(--alert);
 }
 

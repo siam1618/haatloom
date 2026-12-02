@@ -14,6 +14,7 @@ const DISTRICTS = ["Dhaka"];
 let P = [],
     cart = JSON.parse(localStorage.getItem("hl_cart") || "{}"),
     cat = "All",
+    searchQuery = "",
     activeProductId = null,
     activeSize = null,
     pdpQty = 1,
@@ -143,29 +144,60 @@ function img(p) {
 }
 
 function render() {
-    const cats = ["All", ...new Set(P.map((p) => p.category).filter(Boolean))];
-    $("filters").innerHTML = cats
-        .map(
-            (c) =>
-                `<button class="chip ${c == cat ? "on" : ""}" data-c="${c}">${c}</button>`,
-        )
-        .join("");
-    const L = P.filter((p) => cat == "All" || p.category == cat);
+    const isCatalog = Boolean($("search"));
+
+    if ($("filters")) {
+        const cats = ["All", ...new Set(P.map((p) => p.category).filter(Boolean))];
+        $("filters").innerHTML = cats
+            .map(
+                (c) =>
+                    `<button class="chip ${c == cat ? "on" : ""}" data-c="${c}">${c}</button>`,
+            )
+            .join("");
+    }
+
+    let L = P;
+    if (isCatalog) {
+        const q = searchQuery.trim().toLowerCase();
+        L = P.filter((p) => {
+            const matchCat = cat == "All" || p.category == cat;
+            const matchSearch =
+                !q ||
+                [p.name, p.brand, p.category]
+                    .filter(Boolean)
+                    .some((v) => String(v).toLowerCase().includes(q));
+            return matchCat && matchSearch;
+        });
+    } else {
+        const trending = P.filter((p) => p.trending);
+        L = (trending.length ? trending : P).slice(0, 6);
+    }
+
     $("grid").innerHTML = L.length
         ? L.map(
               (p) =>
                   `<article class="p" data-id="${p.id}" tabindex="0"><div class="im">${img(p)}</div><div class="in"><h3>${p.name}</h3><div class="meta">${p.brand || ""} · Size ${p.size || "-"}</div><div class="price">${tk(p.price)}${p.mrp ? `<s>${tk(p.mrp)}</s>` : ""}${p.stock <= 5 ? '<span class="badge">Only ' + p.stock + " left</span>" : ""}</div></div></article>`,
           ).join("")
-        : '<p class="empty">New pieces are being photographed. Check back soon.</p>';
-    const brands = [...new Set(P.map((p) => p.brand).filter(Boolean))];
-    const m = (brands.length ? brands : ["Original"])
-        .map((b) => b + " · 100% genuine · ")
-        .join("")
-        .repeat(6);
-    $("mq").innerHTML = m + m;
+        : '<p class="empty">No matching pieces found.</p>';
+
+    if ($("mq")) {
+        const brands = [...new Set(P.map((p) => p.brand).filter(Boolean))];
+        const m = (brands.length ? brands : ["Curated"])
+            .map((b) => b + " · Curated drop · ")
+            .join("")
+            .repeat(6);
+        $("mq").innerHTML = m + m;
+    }
+
     $("contact").innerHTML =
         `Order help: <a href="https://wa.me/${CFG.WHATSAPP}">WhatsApp us</a>`;
 }
+
+$("search")?.addEventListener("input", (e) => {
+    searchQuery = e.target.value;
+    render();
+});
+
 
 function closeModal(fromPopstate = false) {
     const modal = $("modal");
