@@ -675,7 +675,8 @@ h2 {
     align-items: center;
     background: var(--surface);
     border: 1px solid var(--border);
-    padding: 12px;
+    padding: 5px;
+    padding-right: 10px;
     border-radius: 12px;
 }
 
@@ -754,27 +755,6 @@ textarea:focus {
     outline: none;
     border-color: var(--fg);
     box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 45%, transparent);
-}
-
-/* Minimum Order Progress Bar */
-.bar {
-    height: 10px;
-    min-height: 10px;
-    flex-shrink: 0;
-    border-radius: 999px;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    overflow: hidden;
-}
-
-.bar i {
-    display: block;
-    height: 100%;
-    background: var(--alert);
-    width: 0;
-    transition:
-        width 0.5s cubic-bezier(0.16, 1, 0.3, 1),
-        background 0.4s ease;
 }
 
 .msg {

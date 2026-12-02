@@ -7,7 +7,7 @@ const CFG = {
     SHEET_VIEW_URL:
         "https://docs.google.com/spreadsheets/d/1utXymmQFuk1xsUhB7OqOGMDW4lNYmIZfcgDMSD0PwRI/edit?gid=0#gid=0", // Google Sheet //
     WHATSAPP: "8801886041182",
-    MIN_QTY: 5,
+    MIN_QTY: 1,
 };
 /* ================================ */
 const DISTRICTS = ["Dhaka"];
@@ -320,7 +320,7 @@ function openP(id) {
 
     const activeStock = getMaxStock(p, activeSize);
     const waText = encodeURIComponent(
-        `Hi Haatloom, I'm interested in ${p.name} (${p.brand || "Original"}, Size ${activeSize}) — ${tk(p.price)}/pc.`,
+        `Hi Haatloom, I want to check availability for ${p.name} (${p.brand || "Curated"}, Size ${activeSize}) — ${tk(p.price)}/pc.`,
     );
 
     const sizeButtonsHtml = sizes
@@ -343,11 +343,12 @@ function openP(id) {
                 ${p.stock > 0 && p.stock <= 5 ? `<span class="badge">Only ${p.stock} left</span>` : ""}
             </div>
             <div class="pdp-specs">
-                <div class="pdp-spec"><span>Brand</span><strong>${p.brand || "Original"}</strong></div>
+                <div class="pdp-spec"><span>Brand</span><strong>${p.brand || "Curated"}</strong></div>
                 <div class="pdp-spec"><span>Category</span><strong>${p.category || "General"}</strong></div>
                 <div class="pdp-spec"><span>Availability</span><strong id="pdpAvail">${activeStock > 0 ? `${activeStock} pcs available` : "Out of stock"}</strong></div>
-                <div class="pdp-spec"><span>Min. Bundle</span><strong>${CFG.MIN_QTY} pcs mix</strong></div>
+                                <div class="pdp-spec"><span>Material</span><strong>${p.material || "Quality Checked"}</strong></div>
             </div>
+
             <p class="pdp-desc">${p.description || "Genuine thrift-sourced branded piece inspected for quality."}</p>
 
             <div class="pdp-size-block">
@@ -406,15 +407,7 @@ function upd() {
 
 function drawLines() {
     upd();
-    const q = qty(),
-        pct = Math.min(100, (q / CFG.MIN_QTY) * 100);
-    $("bar").style.width = pct + "%";
-    $("bar").style.background =
-        q >= CFG.MIN_QTY ? "var(--accent)" : "var(--alert)";
-    $("barMsg").textContent =
-        q >= CFG.MIN_QTY
-            ? "Wholesale unlocked. Ready to order."
-            : `Add ${CFG.MIN_QTY - q} more piece${CFG.MIN_QTY - q > 1 ? "s" : ""} to order.`;
+    const q = qty();
     $("lines").innerHTML =
         Object.entries(cart)
             .map(([key, n]) => {
@@ -511,9 +504,6 @@ document.addEventListener("submit", async (e) => {
         localStorage.removeItem("hl_cart");
         upd();
         $("lines").innerHTML = "";
-        $("barMsg").textContent = "";
-        $("bar").style.width = "0";
-
         $("co").innerHTML = `
     <div class="ok-card">
         <div class="ok-head">
@@ -530,7 +520,7 @@ document.addEventListener("submit", async (e) => {
 
         <div class="ok-summary">
             <div class="ok-row">
-                <span>Bundle</span>
+                <span>Quantity</span>
                 <strong>${order.qty} pcs</strong>
             </div>
             <div class="ok-row">
