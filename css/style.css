@@ -233,7 +233,7 @@ nav {
 .cta {
     display: inline-flex;
     align-items: center;
-    gap: 14px;
+    gap: 10px;
     justify-self: start;
     background: var(--accent);
     color: #0d0d0d;
@@ -255,15 +255,14 @@ nav {
     animation: fade 0.9s 0.85s forwards;
 }
 
-.cta::after {
-    content: "↘";
-    transform: translateY(-3px);
-    font-size: 23px;
-    transition: transform 0.2s ease;
+.cta-ico {
+    flex: 0 0 auto;
+    transition: transform 0.18s ease;
 }
 
-.cta:hover::after {
-    transform: translateY(3px);
+.cta:hover .cta-ico,
+.cta:focus-visible .cta-ico {
+    transform: translateX(4px);
 }
 
 /* Industrial Garment Hangtag */
