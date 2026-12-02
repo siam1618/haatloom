@@ -546,10 +546,11 @@ h2 {
 }
 
 .p .meta {
-    font-family: var(--font-mono);
+    font-family: var(--font-sans);
     font-size: 12px;
+    font-weight: 500;
     text-transform: uppercase;
-    opacity: 0.62;
+    opacity: 0.8;
 }
 
 .price {
@@ -920,14 +921,15 @@ body.modal-open {
     display: block;
     font-family: var(--font-mono);
     font-size: 11px;
+    font-weight: 500;
+    opacity: 0.7;
     text-transform: uppercase;
-    letter-spacing: 0.08em;
-    opacity: 0.6;
-    margin-bottom: 4px;
+    letter-spacing: 0.1em;
+    margin-bottom: 2px;
 }
 
 .pdp-spec strong {
-    font-family: var(--font-mono);
+    font-family: var(--font-sans);
     font-size: 14px;
     font-weight: 700;
 }
@@ -1012,7 +1014,7 @@ body.modal-open {
     border: 1px solid var(--border-strong);
     background: var(--surface);
     color: var(--fg);
-    font-family: var(--font-mono);
+    font-family: var(--font-sans);
     font-size: 14px;
     font-weight: 700;
     text-transform: uppercase;
