@@ -47,6 +47,47 @@ function parseSizes(raw) {
     ];
 }
 
+function normalizeMaterial(raw) {
+    const clean = String(raw || "")
+        .trim()
+        .replace(/\s+/g, " ");
+    if (!clean) return "";
+    const match = cachedProducts.find(
+        (p) => p.material && p.material.trim().toLowerCase() === clean.toLowerCase(),
+    );
+    if (match) return match.material.trim();
+    return clean.replace(/\b\w/g, (ch) => ch.toUpperCase());
+}
+
+function parseTags(raw) {
+    if (Array.isArray(raw)) {
+        return [...new Set(raw.map((t) => String(t).trim()).filter(Boolean))];
+    }
+    return [
+        ...new Set(
+            String(raw || "")
+                .split(",")
+                .map((t) => t.trim())
+                .filter(Boolean),
+        ),
+    ];
+}
+
+function syncMaterialSuggestions() {
+    const dl = $("materialList");
+    if (!dl) return;
+    const seen = new Map();
+    cachedProducts.forEach((p) => {
+        const mat = String(p.material || "").trim();
+        if (mat && !seen.has(mat.toLowerCase())) {
+            seen.set(mat.toLowerCase(), mat);
+        }
+    });
+    const options = [...seen.values()].sort((a, b) => a.localeCompare(b));
+    dl.innerHTML = options.map((mat) => `<option value="${esc(mat)}"></option>`).join("");
+}
+
+
 function normalizeCategory(raw) {
     const clean = String(raw || "")
         .trim()
@@ -163,6 +204,7 @@ async function list() {
     cachedProducts = data || [];
     $("invCount").textContent = cachedProducts.length;
     syncCategorySuggestions();
+    syncMaterialSuggestions();
 
     if (!cachedProducts.length) {
         $("list").innerHTML = `<div class="empty-state">Warehouse archive is empty. Add your first garment drop above.</div>`;
@@ -241,7 +283,11 @@ $("list").onclick = async (e) => {
         ["id", "name", "brand", "category", "size", "price", "mrp"].forEach((k) => {
             $(k).value = p[k] ?? "";
         });
-        $("desc").value = p.description || "";
+                $("desc").value = p.description || "";
+        $("material").value = p.material || "";
+        $("tags").value = Array.isArray(p.tags) ? p.tags.join(", ") : (p.tags || "");
+        $("trending").checked = Boolean(p.trending);
+
 
         // Populate per-size stocks (fallback gracefully if editing a legacy row)
         const sizes = parseSizes(p.size);
@@ -282,7 +328,8 @@ $("list").onclick = async (e) => {
    ========================================================= */
 $("clr").onclick = () => {
     $("pf").reset();
-    $("id").value = "";
+        $("id").value = "";
+    $("trending").checked = false;
     $("ft").textContent = "Add New Drop";
     $("saveBtn").textContent = "Publish to Archive";
     currentSizeStocks = {};
@@ -311,10 +358,13 @@ $("pf").onsubmit = async (e) => {
             cleanSizeStocks[sz] = Math.max(0, parseInt(currentSizeStocks[sz], 10) || 0);
         });
 
-        const row = {
+                const row = {
             name: $("name").value.trim(),
             brand: $("brand").value.trim(),
             category: normalizeCategory($("category").value),
+            material: normalizeMaterial($("material").value),
+            tags: parseTags($("tags").value),
+            trending: Boolean($("trending").checked),
             size: sizes.join(", "),
             stock: totalStock,
             size_stocks: cleanSizeStocks,
@@ -322,6 +372,7 @@ $("pf").onsubmit = async (e) => {
             mrp: +$("mrp").value || null,
             description: $("desc").value.trim(),
         };
+
         if (url) row.image_url = url;
 
         const res = $("id").value

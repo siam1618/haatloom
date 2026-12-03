@@ -614,13 +614,19 @@ input[type="file"] {
     opacity: 0.7;
 }
 
-input:focus,
+input:not([type="checkbox"]):not([type="radio"]):focus,
 select:focus,
 textarea:focus {
     outline: none;
     background: var(--bg);
     box-shadow: 3px 3px 0 var(--alert);
 }
+
+input[type="checkbox"]:focus,
+input[type="checkbox"]:focus-visible {
+    box-shadow: none;
+}
+
 
 /* =========================================================
    TOAST NOTIFICATION

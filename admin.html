@@ -91,6 +91,18 @@
                             </label>
                         </div>
 
+                        <div class="row">
+                            <label class="field">
+                                <span>Material</span>
+                                <input id="material" list="materialList" placeholder="e.g. 100% Cotton" autocomplete="off" />
+                                <datalist id="materialList"></datalist>
+                            </label>
+                            <label class="field">
+                                <span>Search Tags</span>
+                                <input id="tags" placeholder="e.g. surplus, boxy, summer" />
+                            </label>
+                        </div>
+
                         <!-- DYNAMIC PER-SIZE STOCK MATRIX -->
                         <div class="size-stock-panel" id="sizeStockPanel">
                             <div class="size-stock-head">
@@ -114,6 +126,10 @@
                         </div>
 
                         <div class="form-actions">
+                            <label class="check-field" style="display: inline-flex; align-items: center; gap: 8px; margin-right: auto; cursor: pointer">
+                                <input id="trending" type="checkbox" style="width: auto; margin: 0" />
+                                <span>Trending</span>
+                            </label>
                             <button class="btn accent" type="submit" id="saveBtn">Publish to Archive</button>
                         </div>
                     </form>
