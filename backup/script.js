@@ -2,8 +2,10 @@
 const CFG = {
     SUPABASE_URL: "https://aolxiwzuzbyjobwxwour.supabase.co",
     SUPABASE_KEY: "sb_publishable_6JGZZZcyRC7CD6cOW8ilsg_LNTO5Oeg",
-    SHEET_URL: "https://script.google.com/macros/s/AKfycbwWQP1JNFU3roNKg8lF3YPvtUFLVvZTAF-HBxBBI5-7No_DXkP9xIr3Wm0VUeW0lr8mqg/exec", // Google Apps Script //
-    SHEET_VIEW_URL: "https://docs.google.com/spreadsheets/d/1utXymmQFuk1xsUhB7OqOGMDW4lNYmIZfcgDMSD0PwRI/edit?gid=0#gid=0", // Google Sheet //
+    SHEET_URL:
+        "https://script.google.com/macros/s/AKfycbwWQP1JNFU3roNKg8lF3YPvtUFLVvZTAF-HBxBBI5-7No_DXkP9xIr3Wm0VUeW0lr8mqg/exec", // Google Apps Script //
+    SHEET_VIEW_URL:
+        "https://docs.google.com/spreadsheets/d/1utXymmQFuk1xsUhB7OqOGMDW4lNYmIZfcgDMSD0PwRI/edit?gid=0#gid=0", // Google Sheet //
     WHATSAPP: "8801886041182",
     MIN_QTY: 1,
 };
@@ -21,7 +23,9 @@ let P = [],
 
 const $ = (id) => document.getElementById(id),
     tk = (n) => "৳" + Number(n).toLocaleString("en-IN");
-const sb = CFG.SUPABASE_URL ? supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_KEY) : null;
+const sb = CFG.SUPABASE_URL
+    ? supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_KEY)
+    : null;
 
 function showToast(message) {
     const el = $("toast");
@@ -44,7 +48,8 @@ $("toastBasketBtn")?.addEventListener("click", () => {
 
 function getSizes(p) {
     if (!p || !p.size) return ["Standard"];
-    if (Array.isArray(p.size)) return p.size.map((s) => String(s).trim()).filter(Boolean);
+    if (Array.isArray(p.size))
+        return p.size.map((s) => String(s).trim()).filter(Boolean);
     const list = String(p.size)
         .split(/[,/|]+/)
         .map((s) => s.trim())
@@ -65,7 +70,9 @@ function getMaxStock(p, size) {
 
     if (sizeMap && typeof sizeMap === "object" && size) {
         const target = String(size).trim().toLowerCase();
-        const matchedKey = Object.keys(sizeMap).find((k) => String(k).trim().toLowerCase() === target);
+        const matchedKey = Object.keys(sizeMap).find(
+            (k) => String(k).trim().toLowerCase() === target,
+        );
         if (matchedKey !== undefined) {
             return Math.max(0, Number(sizeMap[matchedKey]) || 0);
         }
@@ -83,7 +90,11 @@ function parseKey(key) {
 
 async function load() {
     if (sb) {
-        const { data } = await sb.from("products").select("*").eq("active", true).order("created_at", { ascending: false });
+        const { data } = await sb
+            .from("products")
+            .select("*")
+            .eq("active", true)
+            .order("created_at", { ascending: false });
         P = data || [];
     } else P = demo;
 
@@ -127,7 +138,68 @@ function syncCartWithCatalog() {
 }
 
 function img(p) {
-    return p.image_url ? `<img src="${p.image_url}" alt="${p.name}" loading="lazy">` : p.brand || p.name;
+    return p.image_url
+        ? `<img src="${p.image_url}" alt="${p.name}" loading="lazy">`
+        : p.brand || p.name;
+}
+
+function initSwipeRow(container) {
+    if (!container || container.dataset.swipeBound === "1") return;
+    container.dataset.swipeBound = "1";
+
+    let startX = 0;
+    let startY = 0;
+    let isDragging = false;
+    let dragged = false;
+
+    container.addEventListener(
+        "pointerdown",
+        (e) => {
+            if (e.pointerType === "mouse" && e.button !== 0) return;
+            isDragging = true;
+            dragged = false;
+            startX = e.clientX;
+            startY = e.clientY;
+        },
+        { passive: true },
+    );
+
+    container.addEventListener(
+        "pointermove",
+        (e) => {
+            if (!isDragging) return;
+            const dx = Math.abs(e.clientX - startX);
+            const dy = Math.abs(e.clientY - startY);
+            if (dx > 8 && dx > dy) {
+                dragged = true;
+            }
+        },
+        { passive: true },
+    );
+
+    const endDrag = () => {
+        isDragging = false;
+        if (dragged) {
+            setTimeout(() => {
+                dragged = false;
+            }, 0);
+        }
+    };
+
+    container.addEventListener("pointerup", endDrag, { passive: true });
+    container.addEventListener("pointercancel", endDrag, { passive: true });
+
+    container.addEventListener(
+        "click",
+        (e) => {
+            if (dragged) {
+                e.preventDefault();
+                e.stopPropagation();
+                dragged = false;
+            }
+        },
+        true,
+    );
 }
 
 function render() {
@@ -135,18 +207,38 @@ function render() {
 
     const catSelect = $("catSelect");
     if (catSelect) {
-        const cats = ["All", ...new Set(P.map((p) => p.category).filter(Boolean))];
-        catSelect.innerHTML = cats.map((c) => `<option value="${c}" ${c === cat ? "selected" : ""}>${c === "All" ? "Category: All" : c}</option>`).join("");
+        const cats = [
+            "All",
+            ...new Set(P.map((p) => p.category).filter(Boolean)),
+        ];
+        catSelect.innerHTML = cats
+            .map(
+                (c) =>
+                    `<option value="${c}" ${c === cat ? "selected" : ""}>${c === "All" ? "Category: All" : c}</option>`,
+            )
+            .join("");
     }
 
     if ($("filters")) {
-        const cats = ["All", ...new Set(P.map((p) => p.category).filter(Boolean))];
-        $("filters").innerHTML = cats.map((c) => `<button class="chip ${c == cat ? "on" : ""}" data-c="${c}">${c}</button>`).join("");
+        const cats = [
+            "All",
+            ...new Set(P.map((p) => p.category).filter(Boolean)),
+        ];
+        $("filters").innerHTML = cats
+            .map(
+                (c) =>
+                    `<button class="chip ${c == cat ? "on" : ""}" data-c="${c}">${c}</button>`,
+            )
+            .join("");
     }
 
     let L = P;
     if (isCatalog) {
-        const terms = searchQuery.trim().toLowerCase().split(/\s+/).filter(Boolean);
+        const terms = searchQuery
+            .trim()
+            .toLowerCase()
+            .split(/\s+/)
+            .filter(Boolean);
 
         const scored = P.map((p) => {
             const matchCat = cat == "All" || p.category == cat;
@@ -156,7 +248,15 @@ function render() {
             const name = String(p.name || "").toLowerCase();
             const brand = String(p.brand || "").toLowerCase();
             const category = String(p.category || "").toLowerCase();
-            const extra = [p.material, p.description, Array.isArray(p.size) ? p.size.join(" ") : p.size, Array.isArray(p.tags) ? p.tags.join(" ") : p.tags].filter(Boolean).join(" ").toLowerCase();
+            const extra = [
+                p.material,
+                p.description,
+                Array.isArray(p.size) ? p.size.join(" ") : p.size,
+                Array.isArray(p.tags) ? p.tags.join(" ") : p.tags,
+            ]
+                .filter(Boolean)
+                .join(" ")
+                .toLowerCase();
             const fullText = `${name} ${brand} ${category} ${extra}`;
 
             let score = 0;
@@ -177,30 +277,134 @@ function render() {
         L = scored.map((item) => item.p);
     } else {
         const trending = P.filter((p) => p.trending);
-        L = (trending.length ? trending : P).slice(0, 6);
+        L = P.filter((p) => Boolean(p.trending));
     }
 
-    $("grid").innerHTML = L.length ? L.map((p) => `<article class="p" data-id="${p.id}" tabindex="0"><div class="im">${img(p)}</div><div class="in"><h3>${p.name}</h3><div class="meta">${p.brand || ""} · Size ${p.size || "-"}</div><div class="price">${tk(p.price)}${p.mrp ? `<s>${tk(p.mrp)}</s>` : ""}${p.stock <= 5 ? '<span class="badge">Only ' + p.stock + " left</span>" : ""}</div></div></article>`).join("") : '<p class="empty">No matching pieces found.</p>';
+    $("grid").innerHTML = L.length
+        ? L.map((p) => {
+              const availableSizes = getSizes(p).filter(
+                  (sz) => getMaxStock(p, sz) > 0,
+              );
+              const sizeLabel = availableSizes.length
+                  ? `Size ${availableSizes.join(", ")}`
+                  : "Out of stock";
+
+              return `<article class="p" data-id="${p.id}" tabindex="0"><div class="im">${img(p)}</div><div class="in"><h3>${p.name}</h3><div class="meta"><span class="meta-brand">${p.brand || "Curated"}</span><span class="meta-size">${sizeLabel}</span></div><div class="price">${tk(p.price)}${p.mrp ? `<s>${tk(p.mrp)}</s>` : ""}${p.stock > 0 && p.stock <= 5 ? '<span class="badge">Only ' + p.stock + " left</span>" : ""}</div></div></article>`;
+          }).join("")
+        : '<p class="empty">No matching pieces found.</p>';
+
+    document.querySelectorAll(".swipe-row").forEach((row) => {
+        row.scrollLeft = 0;
+        initSwipeRow(row);
+    });
+
 
     if ($("mq")) {
         const brands = [...new Set(P.map((p) => p.brand).filter(Boolean))];
-        const m = (brands.length ? brands : ["Curated"])
-            .map((b) => b + " · Curated drop · ")
+        const chunk = (brands.length ? brands : ["Curated"])
+            .map((b) => b + "&nbsp;&nbsp;&nbsp;//&nbsp;&nbsp;&nbsp;")
             .join("")
-            .repeat(6);
-        $("mq").innerHTML = m + m;
+            .repeat(3);
+
+        $("mq").innerHTML =
+            `<span class="mq-half">${chunk}</span><span class="mq-half">${chunk}</span>`;
+
+        const halfWidth =
+            $("mq").querySelector(".mq-half")?.getBoundingClientRect().width ||
+            0;
+        if (halfWidth > 0) {
+            const pxPerSecond = 45; // Adjust speed here (higher = faster, lower = slower)
+            const duration = halfWidth / pxPerSecond;
+            $("mq").style.animationDuration = `${duration.toFixed(2)}s`;
+        }
     }
 
-    $("contact").innerHTML = `Order help: <a href="https://wa.me/${CFG.WHATSAPP}">WhatsApp us</a>`;
+    $("contact").innerHTML =
+        `Order help: <a href="https://wa.me/${CFG.WHATSAPP}">WhatsApp us</a>`;
 }
 
 const searchInput = $("search");
 const clearBtn = $("clearSearch");
+const suggestBox = $("searchSuggest");
+
+function getSuggestions(query) {
+    const q = query.trim().toLowerCase();
+    if (!q || !P.length) return [];
+
+    const seen = new Set();
+    const matches = [];
+
+    for (const p of P) {
+        const candidates = [p.name, p.brand, p.category].filter(Boolean);
+        for (const text of candidates) {
+            const key = String(text).trim().toLowerCase();
+            if (key.startsWith(q) && !seen.has(key)) {
+                seen.add(key);
+                matches.push({
+                    value: text,
+                    kind: text === p.name ? "Piece" : text === p.brand ? "Brand" : "Category",
+                });
+            }
+            if (matches.length >= 5) return matches;
+        }
+    }
+    return matches;
+}
+
+function renderSuggestions() {
+    if (!suggestBox || !searchInput) return;
+    const items = getSuggestions(searchInput.value);
+
+    if (!items.length) {
+        suggestBox.hidden = true;
+        suggestBox.innerHTML = "";
+        return;
+    }
+
+    suggestBox.innerHTML = items
+        .map(
+            (item) =>
+                `<button type="button" class="suggest-item" role="option" data-suggest="${item.value.replace(/"/g, "&quot;")}">
+                    <span>${item.value}</span>
+                </button>`
+        )
+        .join("");
+    suggestBox.hidden = false;
+}
 
 searchInput?.addEventListener("input", (e) => {
     searchQuery = e.target.value;
     if (clearBtn) clearBtn.hidden = !searchQuery.trim();
     render();
+    renderSuggestions();
+});
+
+searchInput?.addEventListener("focus", renderSuggestions);
+
+suggestBox?.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-suggest]");
+    if (!btn) return;
+    searchQuery = btn.dataset.suggest;
+    searchInput.value = searchQuery;
+    if (clearBtn) clearBtn.hidden = !searchQuery.trim();
+    suggestBox.hidden = true;
+    render();
+    searchInput.blur();
+});
+
+document.addEventListener("click", (e) => {
+    if (!e.target.closest(".search-wrap") && suggestBox) {
+        suggestBox.hidden = true;
+    }
+});
+
+searchInput?.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+        e.preventDefault();
+        if (suggestBox) suggestBox.hidden = true;
+        render();
+        searchInput.blur();
+    }
 });
 
 clearBtn?.addEventListener("click", () => {
@@ -210,6 +414,7 @@ clearBtn?.addEventListener("click", () => {
         searchInput.focus();
     }
     clearBtn.hidden = true;
+    if (suggestBox) suggestBox.hidden = true;
     render();
 });
 
@@ -281,7 +486,9 @@ document.addEventListener("click", (e) => {
 
         const waBtn = $("pdpWaBtn");
         if (waBtn && p) {
-            const waText = encodeURIComponent(`Hi Haatloom, I'm interested in ${p.name} (${p.brand || "Original"}, Size ${activeSize}) — ${tk(p.price)}/pc.`);
+            const waText = encodeURIComponent(
+                `Hi Haatloom, I'm interested in ${p.name} (${p.brand || "Original"}, Size ${activeSize}) — ${tk(p.price)}/pc.`,
+            );
             waBtn.href = `https://wa.me/${CFG.WHATSAPP}?text=${waText}`;
         }
     }
@@ -303,7 +510,9 @@ document.addEventListener("click", (e) => {
 
         add(ad.dataset.add, chosenSize, addedQty);
         closeModal(false);
-        showToast(`${prod ? prod.name : "Item"} · Size ${chosenSize} (${addedQty}x) added`);
+        showToast(
+            `${prod ? prod.name : "Item"} · Size ${chosenSize} (${addedQty}x) added`,
+        );
     }
 
     const q = e.target.closest("[data-q]");
@@ -319,7 +528,8 @@ function updatePdpAvailability(p, size) {
     if (!availEl) return;
 
     const sizeStock = size ? getMaxStock(p, size) : 0;
-    availEl.textContent = sizeStock > 0 ? `${sizeStock} pcs available` : "Out of stock";
+    availEl.textContent =
+        sizeStock > 0 ? `${sizeStock} pcs available` : "Out of stock";
 }
 
 function setPdpQty(nextQty, p, size) {
@@ -348,17 +558,26 @@ function openP(id) {
 
     const sizes = getSizes(p);
     activeProductId = id;
-    activeSize = sizes.find((s) => getMaxStock(p, s) > 0) || sizes[0] || "Standard";
+    activeSize =
+        sizes.find((s) => getMaxStock(p, s) > 0) || sizes[0] || "Standard";
     pdpQty = 1;
 
     if (!window.history.state || !window.history.state.pdpOpen) {
-        window.history.pushState({ pdpOpen: true, id }, "", `#product-${encodeURIComponent(id)}`);
+        window.history.pushState(
+            { pdpOpen: true, id },
+            "",
+            `#product-${encodeURIComponent(id)}`,
+        );
     }
 
-    const mediaHtml = p.image_url ? `<img src="${p.image_url}" alt="${p.name}">` : `<div class="im-placeholder">${p.brand || p.name}</div>`;
+    const mediaHtml = p.image_url
+        ? `<img src="${p.image_url}" alt="${p.name}">`
+        : `<div class="im-placeholder">${p.brand || p.name}</div>`;
 
     const activeStock = getMaxStock(p, activeSize);
-    const waText = encodeURIComponent(`Hi Haatloom, I want to check availability for ${p.name} (${p.brand || "Curated"}, Size ${activeSize}) — ${tk(p.price)}/pc.`);
+    const waText = encodeURIComponent(
+        `Hi Haatloom, I want to check availability for ${p.name} (${p.brand || "Curated"}, Size ${activeSize}) — ${tk(p.price)}/pc.`,
+    );
 
     const sizeButtonsHtml = sizes
         .map((sz) => {
@@ -450,10 +669,14 @@ function drawLines() {
             .map(([key, n]) => {
                 const { id, size } = parseKey(key);
                 const p = P.find((x) => x.id == id);
-                return p ? `<div class="line"><div class="t">${p.image_url ? `<img src="${p.image_url}" alt="">` : ""}</div><div style="flex:1"><b>${p.name}</b><div class="msg">Size ${size} · ${tk(p.price)} each</div></div><div class="qty"><button data-key="${key}" data-q="-1" aria-label="Remove one">−</button> ${n} <button data-key="${key}" data-q="1" aria-label="Add one">+</button></div></div>` : "";
+                return p
+                    ? `<div class="line"><div class="t">${p.image_url ? `<img src="${p.image_url}" alt="">` : ""}</div><div style="flex:1"><b>${p.name}</b><div class="msg">Size ${size} · ${tk(p.price)} each</div></div><div class="qty"><button data-key="${key}" data-q="-1" aria-label="Remove one">−</button> ${n} <button data-key="${key}" data-q="1" aria-label="Add one">+</button></div></div>`
+                    : "";
             })
             .join("") || '<p class="empty">Your basket is empty.</p>';
-    $("co").innerHTML = q ? `<h3 class="basket-total" style="font-size:22px;margin-top:8px">Total ${tk(total())}</h3><form id="f"><input name="name" placeholder="Your name" required><input name="shop" placeholder="Shop name (optional)"><input name="phone" type="tel" placeholder="Phone (01XXXXXXXXX)" pattern="01[0-9]{9}" required><select name="district" required><option value="">Select district</option>${DISTRICTS.map((d) => `<option>${d}</option>`).join("")}</select><textarea name="address" rows="2" placeholder="Full address" required></textarea><button class="big" id="sub" ${q < CFG.MIN_QTY ? "disabled style='opacity:.4'" : ""}>Place order</button></form>` : "";
+    $("co").innerHTML = q
+        ? `<h3 class="basket-total" style="font-size:22px;margin-top:8px">Total ${tk(total())}</h3><form id="f"><input name="name" placeholder="Your name" required><input name="shop" placeholder="Shop name (optional)"><input name="phone" type="tel" placeholder="Phone (01XXXXXXXXX)" pattern="01[0-9]{9}" required><select name="district" required><option value="">Select district</option>${DISTRICTS.map((d) => `<option>${d}</option>`).join("")}</select><textarea name="address" rows="2" placeholder="Full address" required></textarea><button class="big" id="sub" ${q < CFG.MIN_QTY ? "disabled style='opacity:.4'" : ""}>Place order</button></form>`
+        : "";
 }
 
 function openCart() {
@@ -489,7 +712,11 @@ document.addEventListener("submit", async (e) => {
     const lineEntries = Object.entries(cart).map(([key, n]) => {
         const { id, size } = parseKey(key);
         const p = P.find((x) => x.id == id);
-        const resolvedSize = (size || (p ? getSizes(p)[0] : "Standard") || "Standard").toUpperCase();
+        const resolvedSize = (
+            size ||
+            (p ? getSizes(p)[0] : "Standard") ||
+            "Standard"
+        ).toUpperCase();
         return {
             name: p ? p.name : "Item",
             size: resolvedSize,
@@ -497,7 +724,9 @@ document.addEventListener("submit", async (e) => {
         };
     });
 
-    const items = lineEntries.map((x) => `${x.name} [Size ${x.size}] x${x.qty}`).join("; ");
+    const items = lineEntries
+        .map((x) => `${x.name} [Size ${x.size}] x${x.qty}`)
+        .join("; ");
 
     const sizeTotals = {};
     for (const item of lineEntries) {

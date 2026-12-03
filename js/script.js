@@ -18,33 +18,13 @@ let P = [],
     activeProductId = null,
     activeSize = null,
     pdpQty = 1,
-    closingFromPopstate = false,
-    toastTimer = null;
+    closingFromPopstate = false;
 
 const $ = (id) => document.getElementById(id),
     tk = (n) => "৳" + Number(n).toLocaleString("en-IN");
 const sb = CFG.SUPABASE_URL
     ? supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_KEY)
     : null;
-
-function showToast(message) {
-    const el = $("toast");
-    const textEl = $("toastText");
-    if (!el || !textEl) return;
-
-    textEl.textContent = message;
-    el.classList.add("on");
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => {
-        el.classList.remove("on");
-    }, 3000);
-}
-
-$("toastBasketBtn")?.addEventListener("click", () => {
-    clearTimeout(toastTimer);
-    $("toast")?.classList.remove("on");
-    openCart();
-});
 
 function getSizes(p) {
     if (!p || !p.size) return ["Standard"];
@@ -509,11 +489,22 @@ document.addEventListener("click", (e) => {
         const addedQty = pdpQty;
 
         add(ad.dataset.add, chosenSize, addedQty);
-        closeModal(false);
-        showToast(
-            `${prod ? prod.name : "Item"} · Size ${chosenSize} (${addedQty}x) added`,
-        );
+
+        if (!ad.dataset.origLabel) {
+            ad.dataset.origLabel = ad.textContent.trim();
+        }
+        clearTimeout(ad._addTimer);
+        ad.classList.remove("is-added");
+        void ad.offsetWidth; // restart animation if clicked repeatedly
+        ad.classList.add("is-added");
+        ad.textContent = `Added (${addedQty}x) ✓`;
+
+        ad._addTimer = setTimeout(() => {
+            ad.classList.remove("is-added");
+            ad.textContent = ad.dataset.origLabel || "Add to basket";
+        }, 1200);
     }
+
 
     const q = e.target.closest("[data-q]");
     if (q) {
