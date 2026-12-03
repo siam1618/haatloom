@@ -378,7 +378,7 @@ section {
 }
 
 h2 {
-    font-size: clamp(38px, 6.8vw, 88px);
+    font-size: clamp(41px, 6.9vw, 88px);
     margin-bottom: 14px;
     max-width: 14ch;
     text-transform: uppercase;
@@ -1163,8 +1163,8 @@ body.modal-open {
 }
 
 .pdp-size-head label {
-    font-family: var(--font-display);
-    font-size: 15px;
+    font-family: var(--font-mono);
+    font-size: 17px;
     font-weight: bold;
     text-transform: uppercase;
 }
