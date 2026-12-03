@@ -337,8 +337,8 @@ function getSuggestions(query) {
     for (const p of P) {
         const candidates = [p.name, p.brand, p.category].filter(Boolean);
         for (const text of candidates) {
-            const key = text.toLowerCase();
-            if (key.includes(q) && !seen.has(key)) {
+            const key = String(text).trim().toLowerCase();
+            if (key.startsWith(q) && !seen.has(key)) {
                 seen.add(key);
                 matches.push({
                     value: text,
