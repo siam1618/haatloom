@@ -366,7 +366,6 @@ function renderSuggestions() {
             (item) =>
                 `<button type="button" class="suggest-item" role="option" data-suggest="${item.value.replace(/"/g, "&quot;")}">
                     <span>${item.value}</span>
-                    <small>${item.kind}</small>
                 </button>`
         )
         .join("");

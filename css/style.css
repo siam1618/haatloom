@@ -469,11 +469,17 @@ h2 {
 .search-ico {
     position: absolute;
     left: 18px;
+    z-index: 2;
     pointer-events: none;
     opacity: 0.6;
+    transition:
+        transform 0.18s cubic-bezier(0.16, 1, 0.3, 1),
+        opacity 0.18s ease;
 }
 
 .search-wrap input {
+    position: relative;
+    z-index: 1;
     margin-top: 0;
     height: 50px;
     border-radius: 999px;
@@ -512,6 +518,7 @@ h2 {
 .search-clear {
     position: absolute;
     right: 12px;
+    z-index: 3;
     width: 26px;
     height: 26px;
     border-radius: 50%;
@@ -523,6 +530,10 @@ h2 {
     font-weight: 700;
     display: grid;
     place-items: center;
+    transition:
+        transform 0.18s cubic-bezier(0.16, 1, 0.3, 1),
+        background 0.18s ease,
+        box-shadow 0.18s ease;
 }
 
 .search-clear[hidden] {
@@ -570,26 +581,11 @@ h2 {
     border-bottom: 0;
 }
 
-.suggest-item small {
-    font-family: var(--font-mono);
-    font-size: 11px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    opacity: 0.65;
-}
-
 .suggest-item:hover,
 .suggest-item:focus-visible {
     background: var(--accent);
     color: #0d0d0d;
 }
-
-.suggest-item:hover small,
-.suggest-item:focus-visible small {
-    opacity: 0.9;
-}
-
 
 .select-wrap {
     position: relative;
@@ -639,6 +635,17 @@ h2 {
     transform: translate(-2px, -2px);
     box-shadow: 4px 4px 0 var(--alert);
 }
+
+.search-wrap:focus-within .search-ico,
+.search-wrap:focus-within .search-clear {
+    transform: translate(-2px, -2px);
+    transition:
+        transform 0.18s cubic-bezier(0.16, 1, 0.3, 1),
+        opacity 0.18s ease,
+        background 0.18s ease,
+        box-shadow 0.18s ease;
+}
+
 
 @media (max-width: 640px) {
     .catalog-bar {
