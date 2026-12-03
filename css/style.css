@@ -453,7 +453,6 @@ h2 {
     font-family: var(--font-sans);
     font-size: 15.5px;
     color: var(--fg);
-    letter-spacing: 0.06em;
     line-height: 1.55;
 }
 
@@ -647,7 +646,9 @@ h2 {
 }
 
 .p .in {
-    padding: 20px 20px 22px;
+    padding-block: 10px;
+    padding-inline: 17px;
+    border-top: solid 1px var(--border);
     display: flex;
     flex-direction: column;
     gap: 6px;
@@ -656,26 +657,38 @@ h2 {
 
 .p h3 {
     font-family: var(--font-sans);
-    font-size: 19px;
-    font-weight: 700;
-    line-height: 1.25;
-    letter-spacing: -0.02em;
+    font-size: 20px;
+    font-weight: 800;
 }
 
 .p .meta {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
     font-family: var(--font-sans);
     font-size: 12px;
-    font-weight: 500;
+    line-height: 1.35;
     text-transform: uppercase;
-    opacity: 0.8;
 }
+
+.p .meta-brand {
+    font-family: var(--font-sans);
+    font-weight: 600;
+}
+
+.p .meta-size {
+    font-family: var(--font-sans);
+    font-weight: 500;
+    opacity: 0.7;
+}
+
 
 .price {
     font-family: var(--font-mono);
     font-weight: 700;
-    font-size: 21px;
+    font-size: 17px;
     margin-top: auto;
-    padding-top: 12px;
+    padding-top: 3px;
     border-top: 1px dashed var(--border);
     display: flex;
     align-items: baseline;
@@ -686,7 +699,7 @@ h2 {
 .price s {
     font-family: var(--font-mono);
     font-weight: 400;
-    font-size: 13px;
+    font-size: 12px;
     opacity: 0.48;
 }
 
@@ -1604,14 +1617,19 @@ RESPONSIVE QUERIES
     --swipe-gap: 14px;
 }
 
-/* Only activate horizontal snapping on the homepage when narrow (single-column zone) */
-@media (max-width: 540px) {
-    .home-page .grid.swipe-row {
+@media (max-width: 510px) {
+    /* Any .grid with .swipe-row turns into a card-snapping horizontal rail */
+    .grid.swipe-row {
         display: flex;
         flex-direction: row;
         flex-wrap: nowrap;
         align-items: stretch;
         gap: var(--swipe-gap);
+
+        /* Bleed edge-to-edge while keeping first card aligned with 5vw heading */
+        margin-inline: -5vw;
+        padding-inline: 5vw;
+        scroll-padding-inline: 5vw;
 
         overflow-x: auto;
         overflow-y: visible;
@@ -1626,47 +1644,42 @@ RESPONSIVE QUERIES
         padding-bottom: 18px;
         border-top: 1px solid var(--border);
 
-        /* Hide scrollbar cleanly while keeping swipe native */
         scrollbar-width: none;
         -ms-overflow-style: none;
     }
 
-    .home-page .grid.swipe-row::-webkit-scrollbar {
+    .grid.swipe-row::-webkit-scrollbar {
         display: none;
     }
 
-    .home-page .grid.swipe-row > .p {
+    .grid.swipe-row > .p {
         flex: 0 0 var(--swipe-card-w);
         width: var(--swipe-card-w);
         max-width: var(--swipe-card-w);
         scroll-snap-align: start;
-        scroll-snap-stop: always; /* Ensures one swipe snaps card-by-card, skipping past extra cards */
+        scroll-snap-stop: always;
     }
 
-    /* Keep catalog button tightly reachable right below the compact strip */
-    .home-page #shop > div:last-child {
+    /* Tighten spacing above the catalog CTA right after a swipe row */
+    .grid.swipe-row + div {
         margin-top: 20px !important;
     }
 
-    /* Keep catalog grid on shop.html (and any non-swiping .grid) at 2 columns */
-    body:not(.home-page) .grid,
+    /* Keep any regular .grid (like shop.html) at 2 columns */
     .grid:not(.swipe-row) {
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 10px;
     }
 
-    body:not(.home-page) .grid .p .in,
     .grid:not(.swipe-row) .p .in {
         padding: 12px 12px 14px;
         gap: 4px;
     }
 
-    body:not(.home-page) .grid .p h3,
     .grid:not(.swipe-row) .p h3 {
         font-size: 15px;
     }
 
-    body:not(.home-page) .grid .price,
     .grid:not(.swipe-row) .price {
         font-size: 16px;
         padding-top: 8px;
