@@ -130,6 +130,54 @@ function img(p) {
     return p.image_url ? `<img src="${p.image_url}" alt="${p.name}" loading="lazy">` : p.brand || p.name;
 }
 
+function initSwipeRow(container) {
+    if (!container || container.dataset.swipeBound === "1") return;
+    container.dataset.swipeBound = "1";
+
+    let startX = 0;
+    let startY = 0;
+    let isDragging = false;
+    let dragged = false;
+
+    container.addEventListener("pointerdown", (e) => {
+        if (e.pointerType === "mouse" && e.button !== 0) return;
+        isDragging = true;
+        dragged = false;
+        startX = e.clientX;
+        startY = e.clientY;
+    }, { passive: true });
+
+    container.addEventListener("pointermove", (e) => {
+        if (!isDragging) return;
+        const dx = Math.abs(e.clientX - startX);
+        const dy = Math.abs(e.clientY - startY);
+        if (dx > 8 && dx > dy) {
+            dragged = true;
+        }
+    }, { passive: true });
+
+    const endDrag = () => {
+        isDragging = false;
+        if (dragged) {
+            setTimeout(() => {
+                dragged = false;
+            }, 0);
+        }
+    };
+
+    container.addEventListener("pointerup", endDrag, { passive: true });
+    container.addEventListener("pointercancel", endDrag, { passive: true });
+
+    container.addEventListener("click", (e) => {
+        if (dragged) {
+            e.preventDefault();
+            e.stopPropagation();
+            dragged = false;
+        }
+    }, true);
+}
+
+
 function render() {
     const isCatalog = Boolean($("search"));
 
@@ -189,6 +237,13 @@ function render() {
           }).join("")
         : '<p class="empty">No matching pieces found.</p>';
 
+    const gridEl = $("grid");
+if (gridEl && !isCatalog && gridEl.classList.contains("swipe-row")) {
+    gridEl.scrollLeft = 0;
+    initSwipeRow(gridEl);
+}
+
+    
     if ($("mq")) {
         const brands = [...new Set(P.map((p) => p.brand).filter(Boolean))];
         const chunk = (brands.length ? brands : ["Curated"])

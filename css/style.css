@@ -596,7 +596,7 @@ h2 {
 
 .grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(222px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(222px, 2fr));
     gap: 15px;
     margin-top: 24px;
     padding-top: 24px;
@@ -1592,5 +1592,83 @@ RESPONSIVE QUERIES
         animation-duration: 0.01s !important;
         animation-delay: 0s !important;
         transition: none !important;
+    }
+}
+
+
+/* =========================================================
+   REUSABLE HORIZONTAL SNAP ROW (OPT-IN VIA .swipe-row)
+   ========================================================= */
+.swipe-row {
+    --swipe-card-w: min(310px, 80vw);
+    --swipe-gap: 14px;
+}
+
+/* Only activate horizontal snapping on the homepage when narrow (single-column zone) */
+@media (max-width: 540px) {
+    .home-page .grid.swipe-row {
+        display: flex;
+        flex-direction: row;
+        flex-wrap: nowrap;
+        align-items: stretch;
+        gap: var(--swipe-gap);
+
+        overflow-x: auto;
+        overflow-y: visible;
+        scroll-snap-type: x mandatory;
+        scroll-behavior: smooth;
+        -webkit-overflow-scrolling: touch;
+        overscroll-behavior-x: contain;
+
+        /* Breathing room so .p:hover lift & offset shadow aren't clipped */
+        margin-top: 12px;
+        padding-top: 12px;
+        padding-bottom: 18px;
+        border-top: 1px solid var(--border);
+
+        /* Hide scrollbar cleanly while keeping swipe native */
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+    }
+
+    .home-page .grid.swipe-row::-webkit-scrollbar {
+        display: none;
+    }
+
+    .home-page .grid.swipe-row > .p {
+        flex: 0 0 var(--swipe-card-w);
+        width: var(--swipe-card-w);
+        max-width: var(--swipe-card-w);
+        scroll-snap-align: start;
+        scroll-snap-stop: always; /* Ensures one swipe snaps card-by-card, skipping past extra cards */
+    }
+
+    /* Keep catalog button tightly reachable right below the compact strip */
+    .home-page #shop > div:last-child {
+        margin-top: 20px !important;
+    }
+
+    /* Keep catalog grid on shop.html (and any non-swiping .grid) at 2 columns */
+    body:not(.home-page) .grid,
+    .grid:not(.swipe-row) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    body:not(.home-page) .grid .p .in,
+    .grid:not(.swipe-row) .p .in {
+        padding: 12px 12px 14px;
+        gap: 4px;
+    }
+
+    body:not(.home-page) .grid .p h3,
+    .grid:not(.swipe-row) .p h3 {
+        font-size: 15px;
+    }
+
+    body:not(.home-page) .grid .price,
+    .grid:not(.swipe-row) .price {
+        font-size: 16px;
+        padding-top: 8px;
     }
 }
