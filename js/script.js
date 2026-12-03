@@ -277,7 +277,7 @@ function render() {
         L = scored.map((item) => item.p);
     } else {
         const trending = P.filter((p) => p.trending);
-        L = (trending.length ? trending : P).slice(0, 6);
+        L = P.filter((p) => Boolean(p.trending));
     }
 
     $("grid").innerHTML = L.length
