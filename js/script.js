@@ -294,9 +294,9 @@ function render() {
         : '<p class="empty">No matching pieces found.</p>';
 
     document.querySelectorAll(".swipe-row").forEach((row) => {
-    row.scrollLeft = 0;
-    initSwipeRow(row);
-});
+        row.scrollLeft = 0;
+        initSwipeRow(row);
+    });
 
 
     if ($("mq")) {
@@ -325,11 +325,87 @@ function render() {
 
 const searchInput = $("search");
 const clearBtn = $("clearSearch");
+const suggestBox = $("searchSuggest");
+
+function getSuggestions(query) {
+    const q = query.trim().toLowerCase();
+    if (!q || !P.length) return [];
+
+    const seen = new Set();
+    const matches = [];
+
+    for (const p of P) {
+        const candidates = [p.name, p.brand, p.category].filter(Boolean);
+        for (const text of candidates) {
+            const key = text.toLowerCase();
+            if (key.includes(q) && !seen.has(key)) {
+                seen.add(key);
+                matches.push({
+                    value: text,
+                    kind: text === p.name ? "Piece" : text === p.brand ? "Brand" : "Category",
+                });
+            }
+            if (matches.length >= 5) return matches;
+        }
+    }
+    return matches;
+}
+
+function renderSuggestions() {
+    if (!suggestBox || !searchInput) return;
+    const items = getSuggestions(searchInput.value);
+
+    if (!items.length) {
+        suggestBox.hidden = true;
+        suggestBox.innerHTML = "";
+        return;
+    }
+
+    suggestBox.innerHTML = items
+        .map(
+            (item) =>
+                `<button type="button" class="suggest-item" role="option" data-suggest="${item.value.replace(/"/g, "&quot;")}">
+                    <span>${item.value}</span>
+                    <small>${item.kind}</small>
+                </button>`
+        )
+        .join("");
+    suggestBox.hidden = false;
+}
 
 searchInput?.addEventListener("input", (e) => {
     searchQuery = e.target.value;
     if (clearBtn) clearBtn.hidden = !searchQuery.trim();
     render();
+    renderSuggestions();
+});
+
+searchInput?.addEventListener("focus", renderSuggestions);
+
+suggestBox?.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-suggest]");
+    if (!btn) return;
+    searchQuery = btn.dataset.suggest;
+    searchInput.value = searchQuery;
+    if (clearBtn) clearBtn.hidden = !searchQuery.trim();
+    suggestBox.hidden = true;
+    render();
+    searchInput.blur();
+});
+
+document.addEventListener("click", (e) => {
+    if (!e.target.closest(".search-wrap") && suggestBox) {
+        suggestBox.hidden = true;
+    }
+});
+
+searchInput?.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+        e.preventDefault();
+        if (suggestBox) suggestBox.hidden = true;
+        render();
+        searchInput.blur();
+    }
 });
 
 clearBtn?.addEventListener("click", () => {
@@ -339,6 +415,7 @@ clearBtn?.addEventListener("click", () => {
         searchInput.focus();
     }
     clearBtn.hidden = true;
+    if (suggestBox) suggestBox.hidden = true;
     render();
 });
 

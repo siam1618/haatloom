@@ -468,6 +468,7 @@ h2 {
     flex: 1 1 auto;
     display: flex;
     align-items: center;
+    z-index: 15;
 }
 
 .search-ico {
@@ -532,6 +533,68 @@ h2 {
 .search-clear[hidden] {
     display: none;
 }
+
+.search-suggest {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    right: 0;
+    background: var(--bg);
+    border: 1px solid var(--fg);
+    border-radius: 16px;
+    box-shadow: 4px 4px 0 var(--alert);
+    overflow: hidden;
+    z-index: 20;
+}
+
+.search-suggest[hidden] {
+    display: none;
+}
+
+.suggest-item {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 18px;
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid var(--border);
+    color: var(--fg);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    font-weight: 700;
+    text-align: left;
+    transition:
+        background 0.15s ease,
+        color 0.15s ease;
+}
+
+.suggest-item:last-child {
+    border-bottom: 0;
+}
+
+.suggest-item small {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    opacity: 0.65;
+}
+
+.suggest-item:hover,
+.suggest-item:focus-visible {
+    background: var(--accent);
+    color: #0d0d0d;
+}
+
+.suggest-item:hover small,
+.suggest-item:focus-visible small {
+    opacity: 0.9;
+}
+
 
 .select-wrap {
     position: relative;
