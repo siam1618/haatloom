@@ -289,7 +289,7 @@ function render() {
                   ? `Size ${availableSizes.join(", ")}`
                   : "Out of stock";
 
-              return `<article class="p" data-id="${p.id}" tabindex="0"><div class="im">${img(p)}</div><div class="in"><h3>${p.name}</h3><div class="meta"><span class="meta-brand">${p.brand || "Curated"}</span><span class="meta-size">${sizeLabel}</span></div><div class="price">${tk(p.price)}${p.mrp ? `<s>${tk(p.mrp)}</s>` : ""}${p.stock > 0 && p.stock <= 5 ? '<span class="badge">Only ' + p.stock + " left</span>" : ""}</div></div></article>`;
+              return `<article data-reveal class="p" data-id="${p.id}" tabindex="0"><div class="im">${img(p)}</div><div class="in"><h3>${p.name}</h3><div class="meta"><span class="meta-brand">${p.brand || "Curated"}</span><span class="meta-size">${sizeLabel}</span></div><div class="price">${tk(p.price)}${p.mrp ? `<s>${tk(p.mrp)}</s>` : ""}${p.stock > 0 && p.stock <= 5 ? '<span class="badge">Only ' + p.stock + " left</span>" : ""}</div></div></article>`;
           }).join("")
         : '<p class="empty">No matching pieces found.</p>';
 
