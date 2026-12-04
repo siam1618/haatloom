@@ -383,6 +383,45 @@ nav {
     margin: 6px 0;
 }
 
+@media (max-width: 768px) {
+    .hero {
+        padding-right: 126px;
+    }
+
+    .tag {
+        right: 3.5vw;
+        top: -8px;
+        transform-origin: 50% -36px;
+        width: 104px;
+    }
+
+    .tag .str {
+        height: 44px;
+    }
+
+    .tag .card {
+        padding: 13px 8px 11px;
+        border-radius: 9px;
+    }
+
+    .tag .card::before {
+        width: 8px;
+        height: 8px;
+        margin: -7px auto 6px;
+    }
+
+    .tag small {
+        font-size: 8.5px;
+        letter-spacing: 0.08em;
+    }
+
+    .tag strong {
+        font-size: 24px;
+        margin: 3px 0;
+    }
+}
+
+
 /* =========================================================
 5. TICKER MARQUEE STRIP
 ========================================================= */
@@ -1731,11 +1770,11 @@ RESPONSIVE QUERIES
     }
 }
 
-@media (max-width: 600px) {
+/*@media (max-width: 600px) {
     .tag {
         display: none;
     }
-}
+}*/
 
 @media (prefers-reduced-motion: reduce) {
     *:not(.tag):not(.tag *):not(.marq div):not(.marq div *),
