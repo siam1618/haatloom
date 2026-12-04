@@ -216,7 +216,7 @@ nav {
 }
 
 .hero::before {
-    content: "CURATED DROPs // HAATLOOM";
+    content: "CURATED DROPS • HAATLOOM";
     font-family: var(--font-mono);
     font-size: 12px;
     letter-spacing: 0.16em;
@@ -287,7 +287,7 @@ nav {
     font-size: 14px;
     font-weight: 700;
     text-transform: uppercase;
-    letter-spacing: 0.06em;
+    letter-spacing: 0.03em;
     text-decoration: none;
     padding: clamp(14px, 1.8vw, 20px) clamp(22px, 3vw, 34px);
     border-radius: 999px;
@@ -374,7 +374,7 @@ nav {
 }
 
 .tag strong {
-    font-family: var(--font-display);
+    font-family: var(--font-mono);
     font-size: 52px;
     font-weight: 800;
     line-height: 1;
@@ -433,7 +433,7 @@ nav {
     font-family: var(--font-mono);
     font-weight: 700;
     font-size: 14px;
-    letter-spacing: 0.1em;
+    letter-spacing: 0.03em;
     text-transform: uppercase;
     padding: 16px 0;
     border-top: 1px solid #0d0d0d;
@@ -502,7 +502,7 @@ h2 {
 }
 
 .steps div::before {
-    content: "0" counter(step-counter) " // STEP";
+    content: "0" counter(step-counter) " • STEP";
     font-family: var(--font-mono);
     font-size: 12px;
     font-weight: 700;
@@ -809,7 +809,7 @@ h2 {
 
 .p h3 {
     font-family: var(--font-sans);
-    font-size: clamp(18px, 2.5vw, 23px);
+    font-size: clamp(16px, 2.5vw, 23px);
     font-weight: 800;
 }
 
@@ -819,20 +819,18 @@ h2 {
     flex-wrap: wrap;
     align-items: center;
     gap: 5px;
-    font-family: var(--font-sans);
-    font-size: clamp(10.5px, 1.15vw, 12.5px);
+    font-family: var(--font-sams);
+    font-size: clamp(10.5px, 1.3vw, 12.5px);
     line-height: 1.35;
     text-transform: uppercase;
 }
 
 .p .meta-brand {
-    font-family: var(--font-sans);
-    font-weight: 600;
+    font-weight: 700;
     line-height: 1;
 }
 
 .p .meta-size {
-    font-family: var(--font-sans);
     font-weight: 500;
     opacity: 0.7;
 }
@@ -861,7 +859,7 @@ h2 {
     display: inline-block;
     background: var(--alert);
     color: #fff;
-    font-family: var(--font-sans);
+    font-family: var(--font-mono);
     font-size: clamp(9.5px, 0.95vw, 11px);
     font-weight: 700;
     text-transform: uppercase;

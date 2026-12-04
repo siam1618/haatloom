@@ -229,7 +229,7 @@ function render() {
                   : "Out of stock";
               const brandLabel = p.brand || "Curated";
 
-              return `<article class="p" data-id="${p.id}" tabindex="0"><div class="im">${img(p)}</div><div class="in"><h3>${p.name}</h3><div class="meta"><span class="meta-brand">${brandLabel}</span><span class="meta-sep" aria-hidden="true">//</span><span class="meta-size">${sizeLabel}</span></div><div class="price">${tk(p.price)}${p.mrp ? `<s>${tk(p.mrp)}</s>` : ""}${p.stock > 0 && p.stock <= 5 ? '<span class="badge">' + p.stock + " left</span>" : ""}</div></div></article>`;
+              return `<article class="p" data-id="${p.id}" tabindex="0"><div class="im">${img(p)}</div><div class="in"><h3>${p.name}</h3><div class="meta"><span class="meta-brand">${brandLabel}</span><span class="meta-sep" aria-hidden="true">•</span><span class="meta-size">${sizeLabel}</span></div><div class="price">${tk(p.price)}${p.mrp ? `<s>${tk(p.mrp)}</s>` : ""}${p.stock > 0 && p.stock <= 5 ? '<span class="badge">' + p.stock + " left</span>" : ""}</div></div></article>`;
 
           }).join("")
         : '<p class="empty">No matching pieces found.</p>';
@@ -242,7 +242,7 @@ function render() {
     if ($("mq")) {
         const brands = [...new Set(P.map((p) => p.brand).filter(Boolean))];
         const chunk = (brands.length ? brands : ["Curated"])
-            .map((b) => b + "&nbsp;&nbsp;&nbsp;//&nbsp;&nbsp;&nbsp;")
+            .map((b) => b + "&nbsp;&nbsp;•&nbsp;&nbsp;")
             .join("")
             .repeat(3);
 
