@@ -1,13 +1,5 @@
-/* ====== EDIT THESE 5 LINES ====== */
-const CFG = {
-    SUPABASE_URL: "https://aolxiwzuzbyjobwxwour.supabase.co",
-    SUPABASE_KEY: "sb_publishable_6JGZZZcyRC7CD6cOW8ilsg_LNTO5Oeg",
-    SHEET_URL: "https://script.google.com/macros/s/AKfycbwWQP1JNFU3roNKg8lF3YPvtUFLVvZTAF-HBxBBI5-7No_DXkP9xIr3Wm0VUeW0lr8mqg/exec", // Google Apps Script //
-    SHEET_VIEW_URL: "https://docs.google.com/spreadsheets/d/1utXymmQFuk1xsUhB7OqOGMDW4lNYmIZfcgDMSD0PwRI/edit?gid=0#gid=0", // Google Sheet //
-    WHATSAPP: "8801886041182",
-    MIN_QTY: 1,
-};
-/* ================================ */
+import { CFG } from "./config.js";
+
 const DISTRICTS = ["Dhaka"];
 let P = [],
     cart = JSON.parse(localStorage.getItem("hl_cart") || "{}"),
@@ -799,6 +791,6 @@ document.addEventListener("submit", async (e) => {
     }
 });
 
-renderSkeletons(15);
+renderSkeletons(10);
 load();
 upd();
