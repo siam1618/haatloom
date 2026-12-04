@@ -701,7 +701,7 @@ if ($("ov")) $("ov").onclick = () => closeCart(false);
 document.addEventListener("submit", async (e) => {
     e.preventDefault();
     const f = Object.fromEntries(new FormData(e.target)),
-        b = $("sub");
+    b = $("sub");
     b.textContent = "Sending…";
     b.disabled = true;
 
