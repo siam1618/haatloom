@@ -256,6 +256,17 @@ function render() {
         }
     }
 
+        const minTagEl = $("minPriceTag");
+    if (minTagEl) {
+        const prices = P
+            .map((p) => Number(p.price))
+            .filter((n) => Number.isFinite(n) && n > 0);
+        if (prices.length) {
+            minTagEl.textContent = tk(Math.min(...prices));
+        }
+    }
+
+
     $("contact").innerHTML = `Order help: <a href="https://wa.me/${CFG.WHATSAPP}">WhatsApp us</a>`;
 }
 
