@@ -221,10 +221,16 @@ function render() {
 
     $("grid").innerHTML = L.length
         ? L.map((p) => {
-              const availableSizes = getSizes(p).filter((sz) => getMaxStock(p, sz) > 0);
-              const sizeLabel = availableSizes.length ? `Size ${availableSizes.join(", ")}` : "Out of stock";
+                            const availableSizes = getSizes(p).filter(
+                  (sz) => getMaxStock(p, sz) > 0,
+              );
+              const sizeLabel = availableSizes.length
+                  ? availableSizes.join(", ")
+                  : "Out of stock";
+              const brandLabel = p.brand || "Curated";
 
-              return `<article class="p" data-id="${p.id}" tabindex="0"><div class="im">${img(p)}</div><div class="in"><h3>${p.name}</h3><div class="meta"><span class="meta-brand">${p.brand || "Curated"}</span><span class="meta-size">${sizeLabel}</span></div><div class="price">${tk(p.price)}${p.mrp ? `<s>${tk(p.mrp)}</s>` : ""}${p.stock > 0 && p.stock <= 5 ? '<span class="badge">Only ' + p.stock + " left</span>" : ""}</div></div></article>`;
+              return `<article class="p" data-id="${p.id}" tabindex="0"><div class="im">${img(p)}</div><div class="in"><h3>${p.name}</h3><div class="meta"><span class="meta-brand">${brandLabel}</span><span class="meta-sep" aria-hidden="true">•</span><span class="meta-size">${sizeLabel}</span></div><div class="price">${tk(p.price)}${p.mrp ? `<s>${tk(p.mrp)}</s>` : ""}${p.stock > 0 && p.stock <= 5 ? '<span class="badge">' + p.stock + " left</span>" : ""}</div></div></article>`;
+
           }).join("")
         : '<p class="empty">No matching pieces found.</p>';
 
@@ -236,7 +242,7 @@ function render() {
     if ($("mq")) {
         const brands = [...new Set(P.map((p) => p.brand).filter(Boolean))];
         const chunk = (brands.length ? brands : ["Curated"])
-            .map((b) => b + "&nbsp;&nbsp;&nbsp;//&nbsp;&nbsp;&nbsp;")
+            .map((b) => b + "&nbsp;&nbsp;•&nbsp;&nbsp;")
             .join("")
             .repeat(3);
 
@@ -249,6 +255,17 @@ function render() {
             $("mq").style.animationDuration = `${duration.toFixed(2)}s`;
         }
     }
+
+        const minTagEl = $("minPriceTag");
+    if (minTagEl) {
+        const prices = P
+            .map((p) => Number(p.price))
+            .filter((n) => Number.isFinite(n) && n > 0);
+        if (prices.length) {
+            minTagEl.textContent = tk(Math.min(...prices));
+        }
+    }
+
 
     $("contact").innerHTML = `Order help: <a href="https://wa.me/${CFG.WHATSAPP}">WhatsApp us</a>`;
 }

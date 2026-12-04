@@ -16,7 +16,9 @@ let P = [],
     activeProductId = null,
     activeSize = null,
     pdpQty = 1,
-    closingFromPopstate = false;
+    overlayHistoryPushed = false,
+    ignoreNextPopstate = false;
+
 
 const $ = (id) => document.getElementById(id),
     tk = (n) => "৳" + Number(n).toLocaleString("en-IN");
@@ -370,41 +372,76 @@ $("catSelect")?.addEventListener("change", (e) => {
     render();
 });
 
+function blurActiveIfInside(container) {
+    const active = document.activeElement;
+    if (active && active !== document.body && (!container || container.contains(active))) {
+        active.blur();
+    }
+}
+
+function pushOverlayState(overlayName) {
+    if (!overlayHistoryPushed) {
+        window.history.pushState({ haatloomOverlay: overlayName }, "");
+        overlayHistoryPushed = true;
+    }
+}
+
+function popOverlayStateIfNeeded(fromPopstate) {
+    if (overlayHistoryPushed && !fromPopstate) {
+        overlayHistoryPushed = false;
+        ignoreNextPopstate = true;
+        window.history.back();
+    } else if (fromPopstate) {
+        overlayHistoryPushed = false;
+    }
+}
+
 function closeModal(fromPopstate = false) {
     const modal = $("modal");
-    if (!modal.classList.contains("on")) return;
+    if (!modal || !modal.classList.contains("on")) return;
 
+    blurActiveIfInside(modal);
     modal.classList.remove("on");
     document.body.classList.remove("modal-open");
     document.body.style.overflow = "";
-    window.lenis?.start();
+    if (!$("drawer")?.classList.contains("on")) {
+        window.lenis?.start();
+    }
     activeProductId = null;
     activeSize = null;
     pdpQty = 1;
 
-    if (!fromPopstate && window.history.state && window.history.state.pdpOpen) {
-        closingFromPopstate = true;
-        window.history.back();
-    }
+    popOverlayStateIfNeeded(fromPopstate);
 }
 
 window.addEventListener("popstate", () => {
-    if (closingFromPopstate) {
-        closingFromPopstate = false;
+    if (ignoreNextPopstate) {
+        ignoreNextPopstate = false;
         return;
     }
-    if ($("modal").classList.contains("on")) {
+
+    if ($("drawer")?.classList.contains("on")) {
+        closeCart(true);
+        return;
+    }
+
+    if ($("modal")?.classList.contains("on")) {
         closeModal(true);
     }
 });
 
 document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && $("modal").classList.contains("on")) {
-        closeModal(false);
+    if (e.key === "Escape") {
+        if ($("drawer")?.classList.contains("on")) {
+            closeCart(false);
+        } else if ($("modal")?.classList.contains("on")) {
+            closeModal(false);
+        }
     }
 });
 
-$("pdpExit").addEventListener("click", () => closeModal(false));
+$("pdpExit")?.addEventListener("click", () => closeModal(false));
+
 
 document.addEventListener("click", (e) => {
     const c = e.target.closest("[data-c]");
@@ -515,9 +552,7 @@ function openP(id) {
     activeSize = sizes.find((s) => getMaxStock(p, s) > 0) || sizes[0] || "Standard";
     pdpQty = 1;
 
-    if (!window.history.state || !window.history.state.pdpOpen) {
-        window.history.pushState({ pdpOpen: true, id }, "", `#product-${encodeURIComponent(id)}`);
-    }
+    pushOverlayState("pdp");
 
     const mediaHtml = p.image_url ? `<img src="${p.image_url}" alt="${p.name}">` : `<div class="im-placeholder">${p.brand || p.name}</div>`;
 
@@ -621,27 +656,38 @@ function drawLines() {
 }
 
 function openCart() {
-    $("drawer").classList.add("on");
-    $("ov").classList.add("on");
+    const drawer = $("drawer");
+    if (!drawer) return;
+
+    drawer.classList.add("on");
+    $("ov")?.classList.add("on");
     document.documentElement.classList.add("cart-open");
     document.body.classList.add("cart-open");
     window.lenis?.stop();
     drawLines();
+    pushOverlayState("cart");
 }
 
-function closeCart() {
-    $("drawer").classList.remove("on");
-    $("ov").classList.remove("on");
+function closeCart(fromPopstate = false) {
+    const drawer = $("drawer");
+    if (!drawer || !drawer.classList.contains("on")) return;
+
+    blurActiveIfInside(drawer);
+    drawer.classList.remove("on");
+    $("ov")?.classList.remove("on");
     document.documentElement.classList.remove("cart-open");
     document.body.classList.remove("cart-open");
-    if (!$("modal").classList.contains("on")) {
+    if (!$("modal")?.classList.contains("on")) {
         window.lenis?.start();
     }
+
+    popOverlayStateIfNeeded(fromPopstate);
 }
 
-$("openCart").onclick = openCart;
-$("closeCart").onclick = closeCart;
-$("ov").onclick = closeCart;
+if ($("openCart")) $("openCart").onclick = openCart;
+if ($("closeCart")) $("closeCart").onclick = () => closeCart(false);
+if ($("ov")) $("ov").onclick = () => closeCart(false);
+
 
 document.addEventListener("submit", async (e) => {
     e.preventDefault();
