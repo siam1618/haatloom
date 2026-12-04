@@ -24,6 +24,23 @@ const $ = (id) => document.getElementById(id),
     tk = (n) => "৳" + Number(n).toLocaleString("en-IN");
 const sb = CFG.SUPABASE_URL ? supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_KEY) : null;
 
+function renderSkeletons(count = 6) {
+    const grid = $("grid");
+    if (!grid) return;
+
+    grid.innerHTML = Array.from({ length: count }, () => `
+        <article class="p is-skeleton" aria-hidden="true">
+            <div class="im"><div class="skel-block skel-im"></div></div>
+            <div class="in">
+                <div class="skel-block skel-title"></div>
+                <div class="skel-block skel-meta"></div>
+                <div class="skel-block skel-price"></div>
+            </div>
+        </article>
+    `).join("");
+}
+
+
 function getSizes(p) {
     if (!p || !p.size) return ["Standard"];
     if (Array.isArray(p.size)) return p.size.map((s) => String(s).trim()).filter(Boolean);
@@ -782,5 +799,6 @@ document.addEventListener("submit", async (e) => {
     }
 });
 
+renderSkeletons(15);
 load();
 upd();
