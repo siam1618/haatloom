@@ -22,14 +22,29 @@
                 <p class="sub">Authorized wholesale partners only.</p>
                 <form id="lf">
                     <label class="field">
-                        <span>Partner Email</span>
+                        <span>Email</span>
                         <input id="em" type="email" placeholder="partner@haatloom.com" required />
                     </label>
                     <label class="field">
-                        <span>Passkey</span>
-                        <input id="pw" type="password" placeholder="••••••••" required />
-                    </label>
-                    <button class="btn accent full" type="submit">Authenticate ↘</button>
+    <span>Password</span>
+    <div class="pw-wrap">
+        <input id="pw" type="password" placeholder="••••••••" autocomplete="current-password" required />
+        <button
+            type="button"
+            id="togglePw"
+            class="pw-toggle"
+            aria-label="Show passkey"
+            aria-pressed="false"
+            title="Show passkey"
+        >
+            <svg id="pwIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                <circle cx="12" cy="12" r="3" />
+            </svg>
+        </button>
+    </div>
+</label>
+                    <button class="btn accent full" type="submit">Login</button>
                 </form>
             </div>
         </div>
@@ -40,7 +55,7 @@
                 <a href="index.html" class="logo">haatloom <span class="nav-tag">ADMIN</span></a>
                 <div class="nav-actions">
                     <a id="sheet" target="_blank" rel="noopener">
-                        <button class="btn accent" type="button">Orders Sheet ↗</button>
+                        <button class="btn accent" type="button">Orders</button>
                     </a>
                     <button class="btn ghost" id="out" type="button">Sign Out</button>
                 </div>
@@ -62,7 +77,7 @@
 
                         <div class="row">
                             <label class="field">
-                                <span>Product Title *</span>
+                                <span>Product Title</span>
                                 <input id="name" placeholder="e.g. Zara Oxford Shirt" required />
                             </label>
                             <label class="field">
@@ -78,7 +93,7 @@
 
                         <div class="row">
                             <label class="field">
-                                <span>Wholesale Price (৳) *</span>
+                                <span>Wholesale Price (৳)</span>
                                 <input id="price" type="number" min="0" placeholder="450" required />
                             </label>
                             <label class="field">
@@ -86,7 +101,7 @@
                                 <input id="mrp" type="number" min="0" placeholder="1890" />
                             </label>
                             <label class="field">
-                                <span>Available Sizes *</span>
+                                <span>Available Sizes</span>
                                 <input id="size" placeholder="S, M, L, XL" required />
                             </label>
                         </div>

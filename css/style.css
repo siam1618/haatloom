@@ -195,7 +195,6 @@ nav {
     flex: 0 0 auto;
 }
 
-
 /* =========================================================
 4. ULTRA-MODERN ARCHITECTURAL HERO
 ========================================================= */
@@ -696,7 +695,6 @@ h2 {
         box-shadow 0.18s ease;
 }
 
-
 @media (max-width: 640px) {
     .catalog-bar {
         flex-direction: column;
@@ -796,7 +794,6 @@ h2 {
     font-weight: 500;
     opacity: 0.7;
 }
-
 
 .price {
     font-family: var(--font-mono);
@@ -1363,7 +1360,6 @@ body.modal-open {
     }
 }
 
-
 /* =========================================================
 10. ARCHITECTURAL FOOTER
 ========================================================= */
@@ -1748,7 +1744,6 @@ RESPONSIVE QUERIES
     }
 }
 
-
 /* =========================================================
    REUSABLE HORIZONTAL SNAP ROW (OPT-IN VIA .swipe-row)
    ========================================================= */
@@ -1825,5 +1820,3 @@ RESPONSIVE QUERIES
         padding-top: 8px;
     }
 }
-
-

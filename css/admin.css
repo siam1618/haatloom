@@ -264,6 +264,67 @@ input[type="file"] {
 }
 
 /* =========================================================
+   PASSKEY VISIBILITY TOGGLE
+   ========================================================= */
+.pw-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 100%;
+}
+
+.pw-wrap input {
+    width: 100%;
+    padding-right: 44px;
+}
+
+.pw-toggle {
+    position: absolute;
+    right: 7px;
+    z-index: 2;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    background: transparent;
+    color: var(--fg);
+    opacity: 0.65;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition:
+        opacity 0.16s ease,
+        background 0.16s ease,
+        border-color 0.16s ease,
+        box-shadow 0.16s ease;
+}
+
+.pw-toggle:hover,
+.pw-toggle[aria-pressed="true"] {
+    opacity: 1;
+    background: var(--bg);
+    border-color: var(--border-strong);
+}
+
+.pw-toggle:focus-visible {
+    outline: none;
+    opacity: 1;
+    background: var(--bg);
+    border-color: var(--fg);
+    box-shadow: 3px 3px 0 var(--alert);
+}
+
+.pw-toggle svg {
+    width: 17px;
+    height: 17px;
+    display: block;
+    flex-shrink: 0;
+    pointer-events: none;
+}
+
+/* =========================================================
    SIZE-WISE STOCK MATRIX (REFINED)
    ========================================================= */
 .size-stock-panel {
