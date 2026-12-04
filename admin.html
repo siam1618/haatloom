@@ -150,16 +150,55 @@
                     </form>
                 </section>
 
-                <!-- INVENTORY LIST CARD -->
+                                <!-- INVENTORY LIST CARD -->
                 <section class="card">
                     <div class="card-head">
                         <div>
                             <span class="eyebrow">LIVE WAREHOUSE LEDGER</span>
                             <h2>Inventory <span class="count-pill" id="invCount">0</span></h2>
                         </div>
+                        <button type="button" class="btn ghost sm" id="invResetFilters" hidden>Clear</button>
                     </div>
+
+                    <div class="catalog-bar inv-toolbar">
+                        <div class="search-wrap">
+                            <svg class="search-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
+                                <circle cx="11" cy="11" r="8"></circle>
+                                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                            </svg>
+                            <input
+                                type="search"
+                                enterkeyhint="search"
+                                id="invSearch"
+                                placeholder="Search title, brand, tag, size, material..."
+                                aria-label="Search warehouse inventory"
+                                autocomplete="off"
+                            />
+                            <button type="button" id="invClearSearch" class="search-clear" aria-label="Clear search" hidden>✕</button>
+                            <div class="search-suggest" id="invSearchSuggest" role="listbox" aria-label="Inventory search suggestions" hidden></div>
+                        </div>
+
+                        <div class="select-wrap">
+                            <select id="invCatSelect" aria-label="Filter inventory by category">
+                                <option value="All">Category: All</option>
+                            </select>
+                        </div>
+
+                        <div class="select-wrap">
+                            <select id="invStatusSelect" aria-label="Filter inventory by warehouse status">
+                                <option value="all">Status: All</option>
+                                <option value="live">Live Only</option>
+                                <option value="hidden">Hidden Only</option>
+                                <option value="trending">Trending ★</option>
+                                <option value="low">Low Stock (≤ 5)</option>
+                                <option value="oos">Out of Stock (0)</option>
+                            </select>
+                        </div>
+                    </div>
+
                     <div id="list" class="inv-list"></div>
                 </section>
+
             </main>
         </div>
 
