@@ -405,20 +405,39 @@ function popOverlayStateIfNeeded(fromPopstate) {
     }
 }
 
+function finishCloseModal() {
+    const modal = $("modal");
+    if (!modal) return;
+    modal.classList.remove("is-closing");
+    if (!modal.classList.contains("on")) {
+        document.body.classList.remove("modal-open");
+        document.body.style.overflow = "";
+        if (!$("drawer")?.classList.contains("on")) {
+            window.lenis?.start();
+        }
+    }
+}
+
 function closeModal(fromPopstate = false) {
     const modal = $("modal");
     if (!modal || !modal.classList.contains("on")) return;
 
     blurActiveIfInside(modal);
     modal.classList.remove("on");
-    document.body.classList.remove("modal-open");
-    document.body.style.overflow = "";
-    if (!$("drawer")?.classList.contains("on")) {
-        window.lenis?.start();
-    }
+    modal.classList.add("is-closing");
     activeProductId = null;
     activeSize = null;
     pdpQty = 1;
+
+    const onEnd = (e) => {
+        if (e && e.target !== modal) return;
+        clearTimeout(modal._closeTimer);
+        modal.removeEventListener("animationend", onEnd);
+        finishCloseModal();
+    };
+
+    modal.addEventListener("animationend", onEnd);
+    modal._closeTimer = setTimeout(onEnd, 260);
 
     popOverlayStateIfNeeded(fromPopstate);
 }
@@ -555,6 +574,10 @@ function setPdpQty(nextQty, p, size) {
 function openP(id) {
     const p = P.find((x) => x.id == id);
     if (!p) return;
+    
+    const modal = $("modal");
+    clearTimeout(modal._closeTimer);
+    modal.classList.remove("is-closing");
 
     const sizes = getSizes(p);
     activeProductId = id;

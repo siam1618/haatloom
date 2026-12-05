@@ -1146,15 +1146,34 @@ body.modal-open {
 
 .modal.on {
     display: block;
-    animation: modalFadeIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    animation: modalFadeIn 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.modal.is-closing {
+    display: block;
+    pointer-events: none;
+    animation: modalFadeOut 0.2s cubic-bezier(0.4, 0, 1, 1) both;
 }
 
 @keyframes modalFadeIn {
     from {
         opacity: 0;
+        transform: translateY(15px);
     }
     to {
         opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes modalFadeOut {
+    from {
+        opacity: 1;
+        transform: translateY(0);
+    }
+    to {
+        opacity: 0;
+        transform: translateY(15px);
     }
 }
 
