@@ -520,7 +520,7 @@ document.addEventListener("click", (e) => {
     if (q) {
         const { id, size } = parseKey(q.dataset.key);
         add(id, size, +q.dataset.q);
-        drawLines();
+        updateQtyLine(q.dataset.key);
     }
 });
 
@@ -646,8 +646,32 @@ const qty = () => Object.values(cart).reduce((a, b) => a + b, 0),
             return s + n * (P.find((p) => p.id == id)?.price || 0);
         }, 0);
 
+
 function upd() {
     $("cnt").textContent = qty();
+}
+
+function updateQtyLine(key) {
+    upd();
+    const q = qty();
+    if (!q) {
+        drawLines();
+        return;
+    }
+
+    const btn = $("lines")?.querySelector(`[data-key="${CSS.escape(key)}"]`);
+    const lineEl = btn?.closest(".line");
+    const nextCount = cart[key] || 0;
+
+    if (!nextCount && lineEl) {
+        lineEl.remove();
+    } else if (lineEl) {
+        const countSpan = lineEl.querySelector(".qty-val");
+        if (countSpan) countSpan.textContent = String(nextCount);
+    }
+
+    const totalBox = $("co")?.querySelector(".basket-total-box");
+    if (totalBox) totalBox.textContent = tk(total());
 }
 
 function drawLines() {
@@ -658,11 +682,11 @@ function drawLines() {
             .map(([key, n]) => {
                 const { id, size } = parseKey(key);
                 const p = P.find((x) => x.id == id);
-                return p ? `<div class="line"><div class="t">${p.image_url ? `<img src="${p.image_url}" alt="">` : ""}</div><div style="flex:1"><b>${p.name}</b><div class="msg">Size ${size} · ${tk(p.price)} each</div></div><div class="qty"><button data-key="${key}" data-q="-1" aria-label="Remove one">−</button> ${n} <button data-key="${key}" data-q="1" aria-label="Add one">+</button></div></div>` : "";
+                return p ? `<div class="line"><div class="t">${p.image_url ? `<img src="${p.image_url}" alt="">` : ""}</div><div style="flex:1"><b>${p.name}</b><div class="msg">Size ${size} · ${tk(p.price)} each</div></div><div class="qty"><button data-key="${key}" data-q="-1" aria-label="Remove one">−</button> <span class="qty-val">${n}</span> <button data-key="${key}" data-q="1" aria-label="Add one">+</button></div></div>` : "";
             })
             .join("") || '<p class="empty">Your basket is empty.</p>';
     $("co").innerHTML = q
-    ? `<h3 class="basket-total"><span class="cta basket-total-box">Total &nbsp;·&nbsp; ${tk(total())}</span></h3><form id="f"><input name="name" placeholder="Your name" required><input name="shop" placeholder="Shop name (optional)"><input name="phone" type="tel" placeholder="Phone (01XXXXXXXXX)" pattern="01[0-9]{9}" required><select name="district" required><option value="">Select district</option>${DISTRICTS.map((d) => `<option>${d}</option>`).join("")}</select><textarea name="address" rows="2" placeholder="Full address" required></textarea><button class="big" id="sub" ${q < CFG.MIN_QTY ? "disabled style='opacity:.4'" : ""}>Place order</button></form>`
+    ? `<h3 class="basket-total"><span class="cta basket-total-box">${tk(total())}</span></h3><form id="f"><input name="name" placeholder="Your name" required><input name="shop" placeholder="Shop name (optional)"><input name="phone" type="tel" placeholder="Phone (01XXXXXXXXX)" pattern="01[0-9]{9}" required><select name="district" required><option value="">Select district</option>${DISTRICTS.map((d) => `<option>${d}</option>`).join("")}</select><textarea name="address" rows="2" placeholder="Full address" required></textarea><button class="big" id="sub" ${q < CFG.MIN_QTY ? "disabled style='opacity:.4'" : ""}>Place order</button></form>`
     : "";
 }
 
