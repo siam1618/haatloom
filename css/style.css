@@ -887,10 +887,11 @@ h2 {
     line-height: 1;
 }
 
-.cta.basket-total-box {
+.basket-total-box {
+    display: inline-block;
     width: fit-content;
     justify-content: space-between;
-    padding: 12px 18px;
+    padding: 6px 12px;
     border-radius: 99em;
     font-family: var(--font-sans);
     font-size: 17px;
@@ -898,8 +899,10 @@ h2 {
     letter-spacing: -0.01em;
     pointer-events: none;
     text-transform: none;
-    margin-bottom: 5px;
-    box-shadow: 4px 4px 0 var(--alert);
+    margin-bottom: 8px;
+    border: 1px solid #0d0d0d;
+    background: var(--fg);
+    color: var(--bg);
 }
 
 
@@ -1438,7 +1441,7 @@ body.modal-open {
     background: var(--fg);
     color: var(--bg);
     font-family: var(--font-sans);
-    font-size: 13.5px;
+    font-size: 14px;
     font-weight: 600;
     letter-spacing: 0.06em;
     margin-top: 14px;
