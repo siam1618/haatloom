@@ -1,6 +1,6 @@
-@import url("https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&display=swap");
 @import url("https://fonts.googleapis.com/css2?family=Unbounded:wght@700;900&display=swap");
-@import url("https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&display=swap");
+@import url('https://fonts.googleapis.com/css2?family=Onest:wght@100..900&display=swap');
+@import url("https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&display=swap");
 
 
 :root {
@@ -8,13 +8,13 @@
     --fg: #0d0d0d;
     --surface: #e7e5df;
     --hero-bg: #0d0d0d;
-    --accent: #d0fa00;
+    --accent: #C4FA03;
     --alert: #ff3b1d;
     --border: rgba(13, 13, 13, 0.14);
     --border-strong: rgba(13, 13, 13, 0.28);
     --r: 14px;
     --font-display: "Unbounded", sans-serif;
-    --font-sans: "Archivo", -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-sans: "Onest", -apple-system, BlinkMacSystemFont, sans-serif;
     --font-mono: "Space Mono", monospace;
 }
 
